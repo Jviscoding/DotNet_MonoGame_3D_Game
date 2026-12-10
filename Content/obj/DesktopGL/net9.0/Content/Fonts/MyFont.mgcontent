@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PipelineBuildEvent xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <SourceFile>/home/jvliguit/MyFirstGame/Content/Fonts/MyFont.spritefont</SourceFile>
+  <SourceTime>2026-12-10T00:13:29.0200417+08:00</SourceTime>
+  <DestFile>/home/jvliguit/MyFirstGame/Content/bin/DesktopGL/Content/Fonts/MyFont.xnb</DestFile>
+  <DestTime>2026-12-10T00:28:06.2682481+08:00</DestTime>
+  <Importer>FontDescriptionImporter</Importer>
+  <ImporterTime>2026-11-04T08:14:02+08:00</ImporterTime>
+  <Processor>FontDescriptionProcessor</Processor>
+  <ProcessorTime>2026-11-04T08:14:02+08:00</ProcessorTime>
+  <Dependencies />
+  <BuildAsset />
+  <BuildOutput />
+</PipelineBuildEvent>

@@ -1,0 +1,208 @@
+
+using System;
+using System.Collections.Generic;
+using Photon.Realtime;
+using ExitGames.Client.Photon;
+using MyFirstGame.Config;
+
+namespace MyFirstGame.Networking;
+
+public class PhotonManager :
+    IConnectionCallbacks,
+    IMatchmakingCallbacks,
+    IInRoomCallbacks
+{
+    private readonly RealtimeClient _client;
+
+    public PhotonManager()
+    {
+        _client = new RealtimeClient();
+
+        // Register this class to receive Photon callbacks.
+        _client.AddCallbackTarget(this);
+    }
+
+    // -------------------------
+    // CONNECTION
+    // -------------------------
+
+    public void Connect()
+    {
+        AppSettings settings = new AppSettings
+        {
+            AppIdRealtime = AppConfig.PhotonAppId,
+            AppVersion = "1.0"
+        };
+
+        bool started = _client.ConnectUsingSettings(settings);
+
+        if (!started)
+        {
+            Console.WriteLine("Failed to start Photon connection.");
+        }
+    }
+
+    public void Disconnect()
+    {
+        _client.Disconnect();
+    }
+
+    // -------------------------
+    // ROOM MANAGEMENT
+    // -------------------------
+
+    public void CreateRoom(string roomName)
+    {
+        _client.OpCreateRoom(new EnterRoomParams
+        {
+            RoomName = roomName,
+            RoomOptions = new RoomOptions
+            {
+                MaxPlayers = 4
+            }
+        });
+    }
+
+    public void JoinRoom(string roomName)
+    {
+        _client.OpJoinRoom(new EnterRoomParams
+        {
+            RoomName = roomName
+        });
+    }
+
+    public void JoinRandomRoom()
+    {
+        _client.OpJoinRandomRoom();
+    }
+
+    public void LeaveRoom()
+    {
+        _client.OpLeaveRoom();
+    }
+
+    // -------------------------
+    // NETWORK UPDATE
+    // -------------------------
+
+    public void Update()
+    {
+        while (_client.DispatchIncomingCommands())
+        {
+        }
+
+        _client.SendOutgoingCommands();
+    }
+
+    // -------------------------
+    // CONNECTION CALLBACKS
+    // -------------------------
+
+    public void OnConnected()
+    {
+        Console.WriteLine("Connected to Photon.");
+    }
+
+    public void OnConnectedToMaster()
+    {
+        Console.WriteLine("Connected to Master Server.");
+    }
+
+    public void OnDisconnected(DisconnectCause cause)
+    {
+        Console.WriteLine($"Disconnected: {cause}");
+    }
+
+    public void OnRegionListReceived(RegionHandler regionHandler) { }
+
+    public void OnCustomAuthenticationResponse(Dictionary<string, object> data) { }
+
+    public void OnCustomAuthenticationFailed(string debugMessage)
+    {
+        Console.WriteLine($"Authentication failed: {debugMessage}");
+    }
+
+    // -------------------------
+    // MATCHMAKING CALLBACKS
+    // -------------------------
+
+    public void OnCreatedRoom()
+    {
+        Console.WriteLine("Room created.");
+    }
+
+    public void OnJoinedRoom()
+    {
+        Console.WriteLine($"Joined room: {_client.CurrentRoom.Name}");
+        Console.WriteLine($"Players: {_client.CurrentRoom.PlayerCount}");
+    }
+
+    public void OnCreateRoomFailed(short returnCode, string message)
+    {
+        Console.WriteLine($"Create room failed: {message}");
+    }
+
+    public void OnJoinRoomFailed(short returnCode, string message)
+    {
+        Console.WriteLine($"Join room failed: {message}");
+    }
+
+    public void OnJoinRandomFailed(short returnCode, string message)
+    {
+        Console.WriteLine($"Random join failed: {message}");
+    }
+
+    public void OnLeftRoom()
+    {
+        Console.WriteLine("Left room.");
+    }
+
+    public void OnFriendListUpdate(List<FriendInfo> friendList) { }
+
+    // -------------------------
+    // IN-ROOM CALLBACKS
+    // -------------------------
+
+    public void OnPlayerEnteredRoom(Player newPlayer)
+    {
+        Console.WriteLine($"Player joined: {newPlayer.ActorNumber}");
+    }
+
+    public void OnPlayerLeftRoom(Player otherPlayer)
+    {
+        Console.WriteLine($"Player left: {otherPlayer.ActorNumber}");
+    }
+
+    public void OnMasterClientSwitched(Player newMasterClient)
+    {
+        Console.WriteLine($"New Master Client: {newMasterClient.ActorNumber}");
+    }
+
+    public void OnRoomPropertiesUpdate(Hashtable propertiesThatChanged) { }
+
+    public void OnPlayerPropertiesUpdate(
+        Player targetPlayer,
+        Hashtable changedProps
+    ) { }
+}
+
+
+public void HandleTextInput(char character)
+{
+    if (!IsFocused)
+        return;
+
+    if (character == '\b')
+    {
+        if (Text.Length > 0)
+            Text = Text[..^1];
+
+        return;
+    }
+
+    if (char.IsControl(character))
+        return;
+
+    if (Text.Length < MaxLength)
+        Text += character;
+}

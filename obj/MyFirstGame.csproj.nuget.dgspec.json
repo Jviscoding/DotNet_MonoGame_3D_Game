@@ -1,0 +1,182 @@
+{
+  "format": 1,
+  "restore": {
+    "/home/jvliguit/MyFirstGame/MyFirstGame.csproj": {}
+  },
+  "projects": {
+    "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
+      "version": "5.1.21",
+      "restore": {
+        "projectUniqueName": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
+        "projectName": "PhotonRealtime.Net",
+        "projectPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
+        "packagesPath": "/home/jvliguit/.nuget/packages/",
+        "outputPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/obj/",
+        "projectStyle": "PackageReference",
+        "crossTargeting": true,
+        "configFilePaths": [
+          "/home/jvliguit/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "netstandard2.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "netstandard2.0": {
+            "framework": "netstandard2.0",
+            "targetAlias": "netstandard2.0",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.400"
+      },
+      "frameworks": {
+        "netstandard2.0": {
+          "framework": "netstandard2.0",
+          "targetAlias": "netstandard2.0",
+          "dependencies": {
+            "NETStandard.Library": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[2.0.3, )",
+              "autoReferenced": true
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "runtimeIdentifierGraphPath": "/home/jvliguit/.local/share/dotnetup/dotnet/sdk/10.0.404/RuntimeIdentifierGraph.json"
+        }
+      }
+    },
+    "/home/jvliguit/MyFirstGame/MyFirstGame.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "/home/jvliguit/MyFirstGame/MyFirstGame.csproj",
+        "projectName": "MyFirstGame",
+        "projectPath": "/home/jvliguit/MyFirstGame/MyFirstGame.csproj",
+        "packagesPath": "/home/jvliguit/.nuget/packages/",
+        "outputPath": "/home/jvliguit/MyFirstGame/obj/",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "/home/jvliguit/.nuget/NuGet/NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net9.0"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net9.0": {
+            "framework": "net9.0",
+            "targetAlias": "net9.0",
+            "projectReferences": {
+              "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
+                "projectPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
+              }
+            }
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "10.0.400"
+      },
+      "frameworks": {
+        "net9.0": {
+          "framework": "net9.0",
+          "targetAlias": "net9.0",
+          "dependencies": {
+            "DotNetEnv": {
+              "target": "Package",
+              "version": "[3.2.0, )"
+            },
+            "Gum.MonoGame": {
+              "target": "Package",
+              "version": "[2026.12.2.1, )"
+            },
+            "MonoGame.Content.Builder.Task": {
+              "target": "Package",
+              "version": "[3.8.6.1, )"
+            },
+            "MonoGame.Framework.DesktopGL": {
+              "target": "Package",
+              "version": "[3.8.6.1, )"
+            },
+            "Supabase": {
+              "target": "Package",
+              "version": "[8.16.0, )"
+            },
+            "System.Net.Http": {
+              "target": "Package",
+              "version": "[4.3.4, )"
+            },
+            "System.Text.RegularExpressions": {
+              "target": "Package",
+              "version": "[4.3.1, )"
+            }
+          },
+          "imports": [
+            "net461",
+            "net462",
+            "net47",
+            "net471",
+            "net472",
+            "net48",
+            "net481"
+          ],
+          "assetTargetFallback": true,
+          "warn": true,
+          "downloadDependencies": [
+            {
+              "name": "Microsoft.AspNetCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Host.linux-x64",
+              "version": "[9.0.23, 9.0.23]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Ref",
+              "version": "[9.0.23, 9.0.23]"
+            }
+          ],
+          "frameworkReferences": {
+            "Microsoft.NETCore.App": {
+              "privateAssets": "all"
+            }
+          },
+          "runtimeIdentifierGraphPath": "/home/jvliguit/.local/share/dotnetup/dotnet/sdk/10.0.404/PortableRuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}
