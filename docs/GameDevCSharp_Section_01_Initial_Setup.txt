@@ -1,0 +1,295 @@
+GAMEDEVCSHARP
+DEVELOPMENT DOCUMENTATION
+=========================
+
+SECTION 01 - INITIAL DEVELOPMENT ENVIRONMENT SETUP
+Linux Mint, .NET, DotNetEnv, and MonoGame
+
+
+1.1 DEVELOPMENT ENVIRONMENT
+---------------------------
+
+The initial development environment uses:
+
+    Operating System : Linux Mint
+    Framework        : .NET SDK
+    Game Framework   : MonoGame
+    IDE              : Visual Studio Code
+    Graphics Backend : DesktopGL
+
+Linux Mint is used as the primary development environment. The system
+needs the .NET SDK before C# and MonoGame projects can be created,
+compiled, and executed.
+
+
+1.2 UPDATE LINUX PACKAGES
+-------------------------
+
+Before installing development dependencies, update the package index
+and upgrade installed packages:
+
+    sudo apt update
+    sudo apt upgrade
+
+This refreshes the package information and installs available updates.
+
+
+1.3 INSTALL THE .NET SDK
+-----------------------
+
+MonoGame development requires the .NET SDK, not only the .NET Runtime.
+
+Install the SDK:
+
+    sudo apt install dotnet-sdk-10.0
+
+Verify the installation:
+
+    dotnet --version
+
+List all installed SDK versions:
+
+    dotnet --list-sdks
+
+Display detailed .NET installation information:
+
+    dotnet --info
+
+NOTE:
+The .NET SDK includes the compiler, build tools, and project tooling
+needed to create and compile C# applications. Installing only the
+.NET Runtime is insufficient for normal project development.
+
+The SDK version shown above should match the version available from
+the configured Linux package sources. If the package cannot be found,
+check that the Microsoft .NET package repository is configured for
+the Linux Mint/Ubuntu base version.
+
+
+1.4 INSTALL DOTNETENV
+--------------------
+
+The project uses a .env file to keep configuration values outside the
+C# source code.
+
+For C#, the NuGet package DotNetEnv can load values from a .env file.
+It is not installed through APT.
+
+Open a terminal in the directory containing the game's .csproj file,
+then install the package:
+
+    dotnet add package DotNetEnv
+
+Create the environment file in the project directory:
+
+    touch .env
+
+Example .env contents:
+
+    SUPABASE_URL=https://your-project.supabase.co
+    SUPABASE_KEY=your-publishable-key
+
+These are example values. Replace them with the configuration values
+for the actual project.
+
+
+1.4.1 LOAD THE ENVIRONMENT FILE IN C#
+-------------------------------------
+
+Import the DotNetEnv namespace:
+
+    using DotNetEnv;
+
+Load the .env file before initializing services that need its values:
+
+    Env.Load();
+
+Retrieve the values through the .NET environment-variable API:
+
+    string supabaseUrl =
+        Environment.GetEnvironmentVariable("SUPABASE_URL");
+
+    string supabaseKey =
+        Environment.GetEnvironmentVariable("SUPABASE_KEY");
+
+The environment variables should be loaded before the Supabase client
+or any other dependent service is initialized.
+
+NOTE:
+The .env file contains configuration values and may contain credentials.
+Do not commit the real .env file to a public Git repository.
+
+Add the following entries to .gitignore:
+
+    .env
+    .env.*
+    !.env.example
+
+An optional .env.example file can be committed to the repository. It
+should contain variable names and placeholder values only, never real
+credentials.
+
+Environment variables do not replace authentication or authorization.
+The application and its backend must still enforce access permissions.
+
+
+1.5 INSTALL MONOGAME PROJECT TEMPLATES
+--------------------------------------
+
+After installing the .NET SDK, install the official MonoGame C# project
+templates:
+
+    dotnet new install MonoGame.Templates.CSharp
+
+List the installed MonoGame templates:
+
+    dotnet new list monogame
+
+The templates allow MonoGame projects to be created through the
+dotnet new command.
+
+
+1.6 CREATE A MONOGAME DESKTOPGL PROJECT
+---------------------------------------
+
+For Linux desktop development, use the MonoGame DesktopGL template.
+
+DesktopGL uses OpenGL for cross-platform desktop rendering.
+
+Create the project:
+
+    dotnet new mgdesktopgl -o GameDevCSharp
+
+Enter the project directory:
+
+    cd GameDevCSharp
+
+Restore the project's NuGet dependencies:
+
+    dotnet restore
+
+Build the project:
+
+    dotnet build
+
+Run the application:
+
+    dotnet run
+
+If the setup is successful, the MonoGame application should open in
+its own desktop window.
+
+
+1.7 CONFIGURE VISUAL STUDIO CODE
+--------------------------------
+
+Install Microsoft's C# Dev Kit extension:
+
+    code --install-extension ms-dotnettools.csdevkit
+
+The C# Dev Kit provides C# project support and development features
+inside Visual Studio Code.
+
+Verify the installed .NET SDK:
+
+    dotnet --list-sdks
+    dotnet --info
+
+NOTE:
+The C# Dev Kit has its own .NET SDK version requirements. If the
+extension reports that the installed SDK is too old, check the
+extension's current requirements and install a compatible SDK.
+
+
+1.8 LINUX DEVELOPMENT NOTES
+---------------------------
+
+This setup is intended for MonoGame desktop development on Linux
+using the DesktopGL backend.
+
+DesktopGL is suitable for building and running the game on Linux.
+Building for other platforms can require additional platform-specific
+tooling and a supported build environment.
+
+Do not assume that a successful Linux DesktopGL build also means that
+an Android APK can be compiled from the same environment. Check the
+current MonoGame platform documentation for the supported Android
+build workflow.
+
+
+1.9 INSTALLATION VERIFICATION CHECKLIST
+---------------------------------------
+
+[ ] Linux package index updated.
+[ ] System packages upgraded.
+[ ] .NET SDK installed.
+[ ] dotnet --version runs successfully.
+[ ] DotNetEnv installed through NuGet.
+[ ] .env file created.
+[ ] .env added to .gitignore.
+[ ] MonoGame C# templates installed.
+[ ] DesktopGL project created.
+[ ] dotnet restore completes successfully.
+[ ] dotnet build completes successfully.
+[ ] dotnet run launches the game.
+[ ] C# Dev Kit installed in Visual Studio Code.
+
+
+1.10 QUICK INSTALLATION COMMAND REFERENCE
+-----------------------------------------
+
+Update Linux:
+
+    sudo apt update
+    sudo apt upgrade
+
+Install .NET SDK:
+
+    sudo apt install dotnet-sdk-10.0
+
+Verify .NET:
+
+    dotnet --version
+    dotnet --list-sdks
+    dotnet --info
+
+Install MonoGame templates:
+
+    dotnet new install MonoGame.Templates.CSharp
+
+List MonoGame templates:
+
+    dotnet new list monogame
+
+Create a DesktopGL project:
+
+    dotnet new mgdesktopgl -o GameDevCSharp
+
+Enter the project directory:
+
+    cd GameDevCSharp
+
+Install DotNetEnv:
+
+    dotnet add package DotNetEnv
+
+Create the .env file:
+
+    touch .env
+
+Restore, build, and run:
+
+    dotnet restore
+    dotnet build
+    dotnet run
+
+Install C# Dev Kit:
+
+    code --install-extension ms-dotnettools.csdevkit
+
+
+END OF SECTION 01
+=================
+
+NEXT SECTION:
+SECTION 02 - PHOTON ENGINE SETUP

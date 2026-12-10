@@ -74,3 +74,4 @@
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/MonoGameGum.dll
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/SharpCompress.dll
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/TextCopy.dll
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.sourcelink.json

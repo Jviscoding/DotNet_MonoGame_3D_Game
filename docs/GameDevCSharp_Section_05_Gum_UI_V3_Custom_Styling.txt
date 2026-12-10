@@ -1,0 +1,291 @@
+GAMEDEVCSHARP
+DEVELOPMENT DOCUMENTATION
+=========================
+
+SECTION 05 - GUM UI V3 SETUP AND CUSTOM STYLING
+Gum.MonoGame, UI Components, and Custom Controls
+
+
+5.1 OVERVIEW
+------------
+
+The project uses Gum UI with MonoGame to create and manage game
+interface elements.
+
+The project uses the Gum.MonoGame NuGet package:
+
+    Package : Gum.MonoGame
+    Version : 2026.12.2.1
+
+This documentation targets Gum UI V3 for the UI workflow and custom
+styling discussed for GameDevCSharp.
+
+Gum is used for UI layout and controls. Custom C# components can be
+created when the built-in controls do not provide the exact behavior
+or appearance required by the game.
+
+
+5.2 INSTALL GUM MONOGAME
+------------------------
+
+Install Gum.MonoGame through NuGet:
+
+    dotnet add package Gum.MonoGame --version 2026.12.2.1
+
+The project's .csproj should contain:
+
+    <PackageReference Include="Gum.MonoGame" Version="2026.12.2.1" />
+
+Restore and build the project:
+
+    dotnet restore
+    dotnet build
+
+The package version above is the version recorded in the project's
+supplied .csproj file. Do not assume that the NuGet package version
+and the Gum UI major version use the same numbering scheme.
+
+
+5.3 GUM UI V3 AND CUSTOM STYLING
+--------------------------------
+
+Use Gum UI V3 as the UI system for the project.
+
+The intention is to use Gum's layout and control functionality while
+customizing the visual appearance of the interface to match the
+GameDevCSharp design.
+
+Custom styling can include:
+
+    - Background and fill colors.
+    - Border colors and thickness.
+    - Corner radius where supported by the selected control.
+    - Text color and font.
+    - Padding and spacing.
+    - Control dimensions.
+    - Focused, hovered, pressed, and disabled appearances.
+    - Custom visual elements for buttons and text boxes.
+
+Not every visual property is available on every Gum control.
+Check the actual control API and version before assigning a property.
+
+
+5.4 GUM CONTROLS AND CUSTOM C# COMPONENTS
+-----------------------------------------
+
+Gum provides UI controls, but a project can also create custom C#
+components to control behavior and rendering.
+
+For example, the project has been working with a custom text box:
+
+    CustomTextBox
+
+The custom control is intended to provide a fixed rectangular
+background with text rendered inside its bounds.
+
+The rectangle/background dimensions remain fixed. Text must be
+positioned and measured so that it stays within the available
+inner area.
+
+A custom component can be used when the built-in Gum control does
+not expose the exact styling or behavior needed.
+
+Keep the distinction clear:
+
+    Gum control
+        A control supplied by Gum.
+
+    Custom C# control
+        A project-defined class that implements or extends the
+        desired UI behavior and appearance.
+
+Do not assume that a custom C# class automatically inherits every
+property from a similarly named Gum control. The actual base class
+determines which properties and methods are available.
+
+
+5.5 CUSTOM TEXTBOX DESIGN CONSIDERATIONS
+----------------------------------------
+
+The custom text box design discussed for the project uses a fixed
+rectangle as its background.
+
+The text should fit inside the rectangle without changing the
+rectangle's dimensions.
+
+Important layout values include:
+
+    Bounds
+        The rectangle defining the control's position and size.
+
+    Padding
+        The space between the rectangle's edges and its text.
+
+    Text position
+        The location where the text is drawn inside the bounds.
+
+    Text dimensions
+        The measured width and height of the rendered text.
+
+Example calculation:
+
+    float availableWidth =
+        Bounds.Width - (padding * 2);
+
+    float availableHeight =
+        Bounds.Height - (padding * 2);
+
+Measure the text using the SpriteFont:
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+Check whether the text fits:
+
+    bool fits =
+        textSize.X <= availableWidth &&
+        textSize.Y <= availableHeight;
+
+This approach keeps the background rectangle fixed while allowing
+the control to determine whether the text can fit inside it.
+
+For text input, a maximum character count is not a substitute for
+measuring the actual text width. Different characters have different
+widths.
+
+
+5.6 TEXTBOX PLACEHOLDER PROPERTY COMPATIBILITY
+-----------------------------------------------
+
+During the Gum TextBox styling discussion, the following compiler
+error occurred:
+
+    'TextBox' does not contain a definition for 'PlaceholderColor'
+
+This means PlaceholderColor is not exposed by the TextBox type
+available to the project.
+
+Do not assign a property simply because it exists in another UI
+framework, another Gum control, or another version.
+
+When a styling property is unavailable:
+
+    1. Check the actual TextBox type and its available members.
+    2. Check the API for the installed Gum.MonoGame version.
+    3. Determine whether the property belongs to a visual object,
+       a style, a state, or another control.
+    4. If the desired appearance cannot be configured through the
+       built-in control, use a custom visual element or custom
+       control implementation.
+
+For a custom text box, placeholder text and its color can be drawn
+as separate visual elements when the control's implementation
+allows it.
+
+
+5.7 CUSTOM STYLING APPROACH
+---------------------------
+
+Prefer separating visual styling from input behavior.
+
+A custom text box can conceptually contain:
+
+    CustomTextBox
+        |
+        +-- Background rectangle
+        |
+        +-- Border
+        |
+        +-- Text or placeholder
+        |
+        +-- Input and focus handling
+
+The background and border define the fixed control appearance.
+The text is measured and positioned inside the available space.
+Input handling determines how keyboard input changes the text.
+
+This separation makes it easier to change the visual design without
+rewriting the input logic.
+
+
+5.8 TROUBLESHOOTING
+-------------------
+
+PROPERTY DOES NOT EXIST
+
+If the compiler reports that a control does not contain a property:
+
+    - Verify the control's actual C# type.
+    - Check the installed Gum package version.
+    - Inspect the available API members.
+    - Do not assume properties from another framework are supported.
+
+
+CUSTOM CONTROL DOES NOT DISPLAY AS EXPECTED
+
+Check:
+
+    - The control's bounds and position.
+    - The order in which background, border, and text are drawn.
+    - Whether the text is being clipped or drawn outside the bounds.
+    - Whether the SpriteFont is loaded.
+    - Whether the text measurement accounts for padding.
+
+
+TEXT EXCEEDS THE FIXED BACKGROUND
+
+Measure the complete string with SpriteFont.MeasureString().
+Compare the measured dimensions against the available inner area.
+Do not rely only on a character-count limit.
+
+
+5.9 PROJECT PACKAGE REFERENCE
+-----------------------------
+
+The supplied GameDevCSharp .csproj includes:
+
+    <PackageReference Include="Gum.MonoGame" Version="2026.12.2.1" />
+
+The package is restored through NuGet with the other project
+dependencies:
+
+    dotnet restore
+
+Build the project:
+
+    dotnet build
+
+
+5.10 QUICK REFERENCE
+--------------------
+
+Install Gum.MonoGame:
+
+    dotnet add package Gum.MonoGame --version 2026.12.2.1
+
+Package reference:
+
+    <PackageReference Include="Gum.MonoGame" Version="2026.12.2.1" />
+
+Restore and build:
+
+    dotnet restore
+    dotnet build
+
+Measure text:
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+Calculate available text area:
+
+    float availableWidth =
+        Bounds.Width - (padding * 2);
+
+    float availableHeight =
+        Bounds.Height - (padding * 2);
+
+
+END OF SECTION 05
+=================
+
+NEXT SECTION:
+GAME FILE STRUCTURE

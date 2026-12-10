@@ -1,0 +1,244 @@
+GAMEDEVCSHARP
+DEVELOPMENT DOCUMENTATION
+=========================
+
+SECTION 02 - PHOTON ENGINE SETUP
+Photon Realtime .NET SDK v5.1.21
+
+
+2.1 PHOTON SERVICE AND SDK
+--------------------------
+
+The project uses Photon for multiplayer networking with MonoGame.
+
+The selected Photon cloud plan was the offer referred to during setup
+as the "Quantum" version, with the previously discussed limits of
+100 CCU and 300 MB.
+
+IMPORTANT PRODUCT DISTINCTION:
+The SDK integrated into this MonoGame project is the standalone
+Photon Realtime .NET SDK v5.1.21. It is not the Photon Quantum
+deterministic game engine SDK.
+
+The Quantum name referred to the selected Photon cloud offer. The
+actual C# library integrated into this project is Photon Realtime.
+
+
+2.2 DOWNLOAD THE PHOTON REALTIME .NET SDK
+-----------------------------------------
+
+Download the standalone Photon Realtime .NET SDK.
+
+SDK version used:
+
+    photon-dotnet-sdk_v5-1-21
+
+Use the .NET SDK package, not the Unity SDK package.
+
+Extract the downloaded SDK while preserving its directory structure.
+The SDK contains the Photon Realtime API project and its supporting
+client library.
+
+The SDK directory used during setup was:
+
+    Libraries/
+        photon-dotnet-sdk_v5-1-21/
+            PhotonRealtimeApi/
+                PhotonRealtimeApi.csproj
+            libs/
+                Debug/
+                    NetStandard/
+                        netstandard2.0/
+                            PhotonClient.dll
+
+Keep the SDK's supporting files and folders together. Do not move
+PhotonRealtimeApi.csproj or PhotonClient.dll independently unless
+the project references are updated to match their new locations.
+
+
+2.3 LINK THE PHOTON LIBRARIES TO THE MONOGAME PROJECT
+-----------------------------------------------------
+
+The Photon integration requires two references in the game's
+.csproj file:
+
+    1. A ProjectReference to PhotonRealtimeApi.csproj.
+    2. A direct Reference to PhotonClient.dll using HintPath.
+
+The ProjectReference connects the game project to the Photon Realtime
+API project.
+
+The direct DLL Reference makes the PhotonClient assembly available
+to the game project. This additional reference was necessary in the
+project setup because importing or resolving Photon methods did not
+work correctly with only the project reference.
+
+Add the following ItemGroup to the game's .csproj file:
+
+    <ItemGroup>
+      <ProjectReference Include="..\Libraries\photon-dotnet-sdk_v5-1-21\PhotonRealtimeApi\PhotonRealtimeApi.csproj" />
+
+      <Reference Include="PhotonClient">
+        <HintPath>../Libraries/photon-dotnet-sdk_v5-1-21/libs/Debug/NetStandard/netstandard2.0/PhotonClient.dll</HintPath>
+        <Private>true</Private>
+      </Reference>
+    </ItemGroup>
+
+PATH NOTES:
+
+- The paths above follow the directory layout supplied for this
+  project.
+- Paths in a .csproj file are resolved relative to the project file.
+- Adjust the relative path if the game project or Libraries folder
+  is moved.
+- The HintPath must point to the actual PhotonClient.dll file.
+- The Private element copies the referenced DLL to the build output
+  when required.
+
+The Debug folder is the configuration used in the supplied reference.
+If the SDK is built or supplied under another configuration, make
+sure the HintPath matches the actual DLL location.
+
+
+2.4 IMPORT THE PHOTON NAMESPACE
+-------------------------------
+
+After adding the references, import the Photon Realtime namespace
+in the C# source file that uses the API:
+
+    using Photon.Realtime;
+
+The Photon Realtime API project declares the namespace:
+
+    Photon.Realtime
+
+The lower-level client library is named PhotonClient. The Realtime
+API project uses that client library internally.
+
+The integration relationship is:
+
+    GameDevCSharp
+        |
+        +-- PhotonRealtimeApi.csproj
+                |
+                +-- PhotonClient.dll
+
+The game code primarily uses the Photon.Realtime namespace.
+
+
+2.5 VERIFY THE PROJECT REFERENCES
+----------------------------------
+
+From the directory containing the game's .csproj file, list the
+referenced projects:
+
+    dotnet list reference
+
+Confirm that PhotonRealtimeApi.csproj appears in the output.
+
+Build the game project:
+
+    dotnet build
+
+A successful build confirms that the project references and required
+assemblies are being resolved by the build process.
+
+The build output should include the Photon assemblies, including:
+
+    PhotonClient.dll
+    PhotonRealtime.dll
+
+The exact output directory depends on the active build configuration
+and target framework.
+
+
+2.6 TROUBLESHOOTING: PHOTON NAMESPACE NOT FOUND
+-----------------------------------------------
+
+During the initial integration, Visual Studio Code displayed an error
+similar to:
+
+    The type or namespace name 'Photon' could not be found
+
+The project reference and DLL reference were already configured.
+The issue was caused by stale VS Code C# language-server diagnostics.
+
+Reloading the VS Code window resolved the displayed namespace error.
+
+If the same issue occurs, check the following:
+
+    1. Confirm that PhotonRealtimeApi.csproj exists at the
+       ProjectReference path.
+
+    2. Confirm that PhotonClient.dll exists at the HintPath.
+
+    3. Confirm that both references are inside an ItemGroup in
+       the game's .csproj file.
+
+    4. Confirm that the source file imports:
+
+           using Photon.Realtime;
+
+    5. Restore and rebuild the project:
+
+           dotnet restore
+           dotnet build
+
+    6. If the build succeeds but VS Code still shows the old
+       namespace error, reload the VS Code window.
+
+Do not assume that a red editor diagnostic always means the
+.NET build references are broken. Check the actual build result.
+
+
+2.7 PHOTON CONFIGURATION SUMMARY
+--------------------------------
+
+Photon service:
+    Photon
+
+Selected cloud offer:
+    Quantum offer (100 CCU, 300 MB as discussed during setup)
+
+Integrated SDK:
+    Photon Realtime .NET SDK
+
+SDK version:
+    5.1.21
+
+SDK directory:
+    Libraries/photon-dotnet-sdk_v5-1-21/
+
+API project:
+    PhotonRealtimeApi/PhotonRealtimeApi.csproj
+
+Client assembly:
+    libs/Debug/NetStandard/netstandard2.0/PhotonClient.dll
+
+C# namespace:
+    Photon.Realtime
+
+Required project links:
+    ProjectReference -> PhotonRealtimeApi.csproj
+    Reference + HintPath -> PhotonClient.dll
+
+
+2.8 COMPLETE .CSPROJ PHOTON REFERENCE BLOCK
+-------------------------------------------
+
+Use this block inside the game's .csproj file:
+
+    <ItemGroup>
+      <ProjectReference Include="..\Libraries\photon-dotnet-sdk_v5-1-21\PhotonRealtimeApi\PhotonRealtimeApi.csproj" />
+      <Reference Include="PhotonClient">
+        <HintPath>../Libraries/photon-dotnet-sdk_v5-1-21/libs/Debug/NetStandard/netstandard2.0/PhotonClient.dll</HintPath>
+        <Private>true</Private>
+      </Reference>
+    </ItemGroup>
+
+
+END OF SECTION 02
+=================
+
+NEXT SECTION:
+SECTION 03 - SUPABASE SETUP

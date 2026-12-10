@@ -1,0 +1,435 @@
+GAMEDEVCSHARP
+DEVELOPMENT DOCUMENTATION
+=========================
+
+SECTION 03 - SPRITEFONT SETUP AND TEXT MEASUREMENT
+MonoGame Content Pipeline, SpriteFont, and SpriteBatch
+
+
+3.1 OVERVIEW
+------------
+
+MonoGame uses SpriteFont assets to render text through SpriteBatch.
+
+The project uses a SpriteFont asset stored in the Content directory.
+The font is registered in Content.mgcb, built by the MonoGame Content
+Builder, and loaded at runtime through the ContentManager.
+
+The font configuration discussed for this project was:
+
+    Font asset : Content/Fonts/MyFont.spritefont
+    Font family: DejaVu Sans
+    Font size  : 24
+    Style      : Regular
+    Spacing    : 0
+    Kerning    : Enabled
+    Characters: Space through tilde (~)
+
+
+3.2 CREATE THE SPRITEFONT FILE
+------------------------------
+
+Inside the project's Content directory, create a Fonts directory:
+
+    Content/
+        Fonts/
+
+Create a SpriteFont description file:
+
+    Content/Fonts/MyFont.spritefont
+
+A .spritefont file is an XML description of the font. It is not the
+font binary that the game loads directly. The MonoGame Content
+Pipeline processes this description into an XNB asset.
+
+
+3.3 CONFIGURE MYFONT.SPRITEFONT
+-------------------------------
+
+Use the following XML configuration:
+
+    <?xml version="1.0" encoding="utf-8"?>
+    <XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
+      <Asset Type="Graphics:FontDescription">
+        <FontName>DejaVu Sans</FontName>
+        <Size>24</Size>
+        <Spacing>0</Spacing>
+        <UseKerning>true</UseKerning>
+        <Style>Regular</Style>
+        <CharacterRegions>
+          <CharacterRegion>
+            <Start>&#32;</Start>
+            <End>&#126;</End>
+          </CharacterRegion>
+        </CharacterRegions>
+      </Asset>
+    </XnaContent>
+
+CONFIGURATION DETAILS:
+
+    FontName
+        The installed font family used when building the asset.
+        This setup uses DejaVu Sans.
+
+    Size
+        The requested font size used by the content pipeline.
+        The resulting rendered dimensions depend on the font metrics
+        and the scale used when drawing.
+
+    Spacing
+        Additional spacing between characters. Zero means no extra
+        spacing is added.
+
+    UseKerning
+        Enables kerning adjustments between character pairs.
+
+    Style
+        The font style. This setup uses Regular.
+
+    CharacterRegions
+        Defines which characters are included in the generated font.
+        Character code 32 is a space; character code 126 is a tilde.
+        This region covers the basic printable ASCII characters.
+
+NOTE:
+The font family must be available to the content pipeline environment.
+If the font cannot be found during content building, install the font
+or change FontName to an available font family.
+
+
+3.4 REGISTER THE SPRITEFONT IN CONTENT.MGCB
+-------------------------------------------
+
+Creating the .spritefont file is not enough. The asset must also be
+registered in Content.mgcb so the MonoGame Content Pipeline builds it.
+
+Open:
+
+    Content/Content.mgcb
+
+Add the following entry:
+
+    #begin Fonts/MyFont.spritefont
+    /importer:FontDescriptionImporter
+    /processor:FontDescriptionProcessor
+    /build:Fonts/MyFont.spritefont
+
+The entry tells the content builder to import the SpriteFont
+description, process it, and build the runtime asset.
+
+Make sure the path in Content.mgcb matches the actual location and
+filename of MyFont.spritefont.
+
+
+3.5 BUILD THE CONTENT
+---------------------
+
+The project uses the MonoGame Content Builder Task package in its
+.csproj file:
+
+    <PackageReference Include="MonoGame.Content.Builder.Task"
+                      Version="3.8.6.1" />
+
+Build the project:
+
+    dotnet build
+
+The content build task processes assets registered in Content.mgcb.
+
+The generated SpriteFont asset is an XNB file. Its output location
+depends on the project's target framework and build configuration.
+A typical output path is:
+
+    bin/Debug/net9.0/Content/Fonts/MyFont.xnb
+
+Do not load the .spritefont XML file directly at runtime. Load the
+generated content asset through ContentManager.
+
+
+3.6 LOAD THE SPRITEFONT IN C#
+-----------------------------
+
+Declare a SpriteFont field:
+
+    private SpriteFont _font;
+
+Load the asset through the ContentManager:
+
+    _font = Content.Load<SpriteFont>("Fonts/MyFont");
+
+The asset name is relative to the Content root and does not include
+the .spritefont or .xnb extension.
+
+Load the font after the MonoGame ContentManager is available, normally
+during the game's LoadContent method.
+
+
+3.7 DRAW TEXT USING SPRITEBATCH
+-------------------------------
+
+Use SpriteBatch.DrawString to render text:
+
+    spriteBatch.DrawString(
+        _font,
+        "Hello MonoGame",
+        new Vector2(100, 100),
+        Color.White
+    );
+
+The arguments used here are:
+
+    _font
+        The loaded SpriteFont asset.
+
+    "Hello MonoGame"
+        The text to render.
+
+    new Vector2(100, 100)
+        The position where the text begins, in game coordinates.
+
+    Color.White
+        The text tint color.
+
+DrawString must be called between SpriteBatch.Begin() and
+SpriteBatch.End().
+
+
+3.8 MEASURE TEXT DIMENSIONS
+---------------------------
+
+Use SpriteFont.MeasureString to retrieve the rendered text's
+measured dimensions:
+
+    Vector2 textSize = _font.MeasureString("Hello MonoGame");
+
+The returned Vector2 contains:
+
+    textSize.X
+        Measured text width.
+
+    textSize.Y
+        Measured text height.
+
+These values are useful when positioning text, centering it, or
+checking whether it fits inside a fixed UI rectangle.
+
+Example:
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+    float textWidth = textSize.X;
+    float textHeight = textSize.Y;
+
+MeasureString measures the complete string using the font's metrics.
+It does not return the width of every character separately.
+
+
+3.9 MEASURE AN INDIVIDUAL CHARACTER
+----------------------------------
+
+To measure a single character, convert it to a string and call
+MeasureString:
+
+    Vector2 characterSize = _font.MeasureString("A");
+
+For a character stored in a char variable:
+
+    char character = 'A';
+    Vector2 characterSize =
+        _font.MeasureString(character.ToString());
+
+This returns the measured dimensions for that character using the
+selected font.
+
+Character widths are not necessarily identical. Letters such as
+'I' and 'W' can have different widths. Kerning can also affect the
+spacing between character pairs in a complete string.
+
+For this reason, use MeasureString on the complete text when checking
+whether a complete input string fits inside a UI element.
+
+
+3.10 FIT TEXT INSIDE A FIXED RECTANGLE
+--------------------------------------
+
+For the custom TextBox, the rectangle or background has fixed
+dimensions. The text must fit inside that existing rectangle.
+
+The available text area must account for the left, right, top, and
+bottom padding.
+
+Example:
+
+    float availableWidth = Bounds.Width - (padding * 2);
+    float availableHeight = Bounds.Height - (padding * 2);
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+    bool fits =
+        textSize.X <= availableWidth &&
+        textSize.Y <= availableHeight;
+
+The calculation checks both dimensions:
+
+    textSize.X <= availableWidth
+        The complete text must not exceed the usable width.
+
+    textSize.Y <= availableHeight
+        The font's measured height must not exceed the usable height.
+
+If the text does not fit, the application can prevent additional
+input, reduce the font scale, or apply another text-display strategy.
+The fixed rectangle itself does not need to grow.
+
+IMPORTANT:
+MaxLength and rendered text width are different constraints.
+
+For example:
+
+    MaxLength = 24;
+
+This limits the number of characters to 24. It does not guarantee
+that the text will fit inside the rectangle. Twenty-four wide
+characters can occupy more pixels than twenty-four narrow characters.
+
+Use MeasureString to validate the actual rendered text dimensions.
+
+
+3.11 DRAW TEXT WITH A SCALE
+---------------------------
+
+DrawString also supports a scale parameter.
+
+Example:
+
+    spriteBatch.DrawString(
+        _font,
+        Text,
+        position,
+        Color.White,
+        0f,
+        Vector2.Zero,
+        0.8f,
+        SpriteEffects.None,
+        0f
+    );
+
+A scale of 0.8 reduces the rendered text size to 80 percent of its
+normal size.
+
+When drawing with a scale, account for that scale when calculating
+the final displayed dimensions:
+
+    Vector2 measuredSize = _font.MeasureString(Text);
+    Vector2 displayedSize = measuredSize * scale;
+
+Use the same scale for drawing and for the fit calculation so that
+the measured display dimensions match the rendered text size.
+
+
+3.12 TROUBLESHOOTING
+-------------------
+
+SPRITEFONT CANNOT BE LOADED
+
+Check that:
+
+    1. MyFont.spritefont exists in Content/Fonts/.
+    2. The asset is registered in Content.mgcb.
+    3. The Content.mgcb paths match the actual asset path.
+    4. The content build completes successfully.
+    5. Content.Load uses the asset name without an extension:
+
+           Content.Load<SpriteFont>("Fonts/MyFont");
+
+
+FONT FAMILY CANNOT BE FOUND
+
+The FontName in the SpriteFont XML must identify a font available to
+the content pipeline environment.
+
+This setup uses DejaVu Sans. Verify that the font is installed and
+available on the machine performing the content build.
+
+
+TEXT DOES NOT FIT THE FIXED TEXTBOX
+
+Do not rely only on MaxLength.
+
+Measure the complete text using:
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+Compare the measured width and height against the rectangle's
+available inner area after padding.
+
+
+CONTENT ASSET IS NOT UPDATED
+
+Build the project again:
+
+    dotnet build
+
+Check the build output for content pipeline errors. Confirm that the
+SpriteFont is included in Content.mgcb.
+
+
+3.13 QUICK REFERENCE
+--------------------
+
+SpriteFont file:
+
+    Content/Fonts/MyFont.spritefont
+
+Content registration:
+
+    #begin Fonts/MyFont.spritefont
+    /importer:FontDescriptionImporter
+    /processor:FontDescriptionProcessor
+    /build:Fonts/MyFont.spritefont
+
+Build:
+
+    dotnet build
+
+Load:
+
+    _font = Content.Load<SpriteFont>("Fonts/MyFont");
+
+Draw:
+
+    spriteBatch.DrawString(
+        _font,
+        Text,
+        position,
+        Color.White
+    );
+
+Measure complete text:
+
+    Vector2 textSize = _font.MeasureString(Text);
+
+Measure one character:
+
+    Vector2 characterSize = _font.MeasureString("A");
+
+Calculate available width:
+
+    float availableWidth = Bounds.Width - (padding * 2);
+
+Calculate available height:
+
+    float availableHeight = Bounds.Height - (padding * 2);
+
+Check whether text fits:
+
+    bool fits =
+        textSize.X <= availableWidth &&
+        textSize.Y <= availableHeight;
+
+
+END OF SECTION 03
+=================
+
+NEXT SECTION:
+SECTION 04 - SUPABASE SETUP

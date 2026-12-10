@@ -1,0 +1,450 @@
+GAMEDEVCSHARP
+DEVELOPMENT DOCUMENTATION
+=========================
+
+SECTION 04 - SUPABASE SETUP
+Supabase C# Client, DotNetEnv, and MonoGame Integration
+
+
+4.1 OVERVIEW
+------------
+
+The GameDevCSharp project uses Supabase as its backend service.
+
+The MonoGame application connects to Supabase through the official
+Supabase C# client library.
+
+The project configuration uses:
+
+    NuGet package : Supabase
+    Version       : 8.16.0
+
+Environment variables are loaded from a local .env file using:
+
+    NuGet package : DotNetEnv
+    Version       : 3.2.0
+
+The Supabase URL and publishable key are stored in the .env file
+instead of being written directly into the C# source code.
+
+
+4.2 INSTALL THE SUPABASE NUGET PACKAGE
+--------------------------------------
+
+Open a terminal in the directory containing the game's .csproj file.
+
+Install the Supabase package:
+
+    dotnet add package Supabase --version 8.16.0
+
+The project also uses DotNetEnv to load environment variables:
+
+    dotnet add package DotNetEnv --version 3.2.0
+
+The dotnet add package command updates the project's .csproj file
+automatically.
+
+
+4.3 CONFIGURE THE .ENV FILE
+---------------------------
+
+Create a .env file in the game project directory if it does not
+already exist:
+
+    touch .env
+
+Add the Supabase project URL and publishable key:
+
+    SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+    SUPABASE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+Replace the placeholders with the values from the Supabase project's
+API settings.
+
+The URL identifies the Supabase project. The publishable key allows
+the client application to identify itself when making requests.
+
+SECURITY NOTES:
+
+- Use the publishable key (or legacy anon key where applicable) in
+  the client application.
+- Never put the Supabase service_role key or another secret API key
+  inside the MonoGame application.
+- A desktop game is distributed to users, so values embedded in its
+  executable or configuration can be extracted.
+- Protect database operations using Row Level Security (RLS) policies.
+- Sensitive administrative operations should be handled by a
+  trusted backend, not directly by the game client.
+
+Make sure the real .env file is ignored by Git:
+
+    .env
+    .env.*
+    !.env.example
+
+
+4.4 LOAD ENVIRONMENT VARIABLES BEFORE STARTING THE GAME
+-------------------------------------------------------
+
+Load the .env file before creating the Game1 instance.
+
+In Program.cs, import the required namespaces:
+
+    using DotNetEnv;
+
+Call Env.Load() at the beginning of Main():
+
+    [STAThread]
+    static void Main()
+    {
+        Env.Load();
+
+        using (var game = new Game1())
+            game.Run();
+    }
+
+This ensures that SUPABASE_URL and SUPABASE_KEY are available when
+the game initializes its Supabase client.
+
+The .env file should be located where Env.Load() can find it.
+For this project, keep it in the game project directory and run the
+application with that directory as the working directory.
+
+
+4.5 READ THE SUPABASE CONFIGURATION
+-----------------------------------
+
+Retrieve the environment variables in the C# code:
+
+    string supabaseUrl =
+        Environment.GetEnvironmentVariable("SUPABASE_URL");
+
+    string supabaseKey =
+        Environment.GetEnvironmentVariable("SUPABASE_KEY");
+
+Validate that the values exist before creating the client:
+
+    if (string.IsNullOrWhiteSpace(supabaseUrl) ||
+        string.IsNullOrWhiteSpace(supabaseKey))
+    {
+        throw new InvalidOperationException(
+            "Supabase environment variables are missing."
+        );
+    }
+
+This prevents the application from attempting to initialize
+Supabase with missing configuration.
+
+
+4.6 INITIALIZE THE SUPABASE CLIENT
+----------------------------------
+
+Import the Supabase namespace:
+
+    using Supabase;
+
+Create the client using the project URL and publishable key:
+
+    var options = new SupabaseOptions
+    {
+        AutoConnectRealtime = true
+    };
+
+    var supabase = new Supabase.Client(
+        supabaseUrl,
+        supabaseKey,
+        options
+    );
+
+Initialize the client asynchronously:
+
+    await supabase.InitializeAsync();
+
+The client should be initialized once and reused by the parts of
+the game that need Supabase access.
+
+AutoConnectRealtime enables the client's automatic Realtime
+connection behavior. Realtime is not required for ordinary HTTP
+database or authentication requests; it is useful when the project
+uses Supabase Realtime features.
+
+
+4.7 ASYNCHRONOUS INITIALIZATION IN MONOGAME
+-------------------------------------------
+
+Supabase initialization is asynchronous. Do not block the game
+thread with .Wait() or .Result.
+
+A common approach is to place initialization in an asynchronous
+startup method and await it before starting code that depends on
+Supabase.
+
+Example structure:
+
+    private async Task InitializeSupabaseAsync()
+    {
+        string url =
+            Environment.GetEnvironmentVariable("SUPABASE_URL");
+
+        string key =
+            Environment.GetEnvironmentVariable("SUPABASE_KEY");
+
+        if (string.IsNullOrWhiteSpace(url) ||
+            string.IsNullOrWhiteSpace(key))
+        {
+            throw new InvalidOperationException(
+                "Supabase configuration is missing."
+            );
+        }
+
+        var options = new SupabaseOptions
+        {
+            AutoConnectRealtime = true
+        };
+
+        Supabase.Client client = new Supabase.Client(
+            url,
+            key,
+            options
+        );
+
+        await client.InitializeAsync();
+
+        // Store the initialized client for reuse.
+    }
+
+NOTE:
+Do not change MonoGame's required override signatures when adding
+asynchronous startup logic. For example, Game1.Initialize() remains:
+
+    protected override void Initialize()
+
+It is a synchronous MonoGame lifecycle override. Use a separate
+async Task method for asynchronous work rather than changing the
+override's return type.
+
+
+4.8 TEST THE SUPABASE CONNECTION
+--------------------------------
+
+A simple way to verify network connectivity is to send an HTTP GET
+request to the Supabase Auth health endpoint.
+
+Endpoint:
+
+    https://YOUR_PROJECT.supabase.co/auth/v1/health
+
+Include the publishable key in the request header:
+
+    apikey: YOUR_SUPABASE_PUBLISHABLE_KEY
+
+Example using HttpClient:
+
+    using System;
+    using System.Net.Http;
+    using System.Threading.Tasks;
+
+    public static async Task TestSupabaseConnectionAsync(
+        string supabaseUrl,
+        string supabaseKey)
+    {
+        using var httpClient = new HttpClient();
+
+        httpClient.DefaultRequestHeaders.Add(
+            "apikey",
+            supabaseKey
+        );
+
+        string endpoint =
+            $"{supabaseUrl.TrimEnd('/')}/auth/v1/health";
+
+        HttpResponseMessage response =
+            await httpClient.GetAsync(endpoint);
+
+        string responseBody =
+            await response.Content.ReadAsStringAsync();
+
+        Console.WriteLine(
+            $"Status: {(int)response.StatusCode} " +
+            response.StatusCode
+        );
+
+        Console.WriteLine(responseBody);
+    }
+
+A successful health response confirms that the application can
+reach the Supabase Auth service.
+
+During the earlier connection test, the endpoint returned:
+
+    Status: OK
+
+The health endpoint tests service connectivity. It does not prove
+that database permissions, authentication, or every Supabase
+feature is configured correctly.
+
+
+4.9 UNDERSTANDING PUBLISHABLE KEYS AND SECRET KEYS
+--------------------------------------------------
+
+The Supabase key is sent with client requests to identify the
+application/project.
+
+Use a publishable key for requests made directly from the game.
+
+Do not use a service_role key or secret API key in the game client.
+These keys have elevated permissions and must remain on a trusted
+server.
+
+A previous request returned an error similar to:
+
+    Secret API key required
+
+This indicates that the requested operation or endpoint required
+a secret key. It does not mean that the secret key should be placed
+inside the MonoGame application.
+
+For privileged operations:
+
+    GameDevCSharp
+        |
+        +-- Trusted backend
+                |
+                +-- Supabase privileged operation
+
+For direct client access, configure Row Level Security policies
+so authenticated users can access only the records and operations
+they are permitted to use.
+
+
+4.10 PROJECT FILE CONFIGURATION
+-------------------------------
+
+The supplied GameDevCSharp .csproj includes these package references:
+
+    <PackageReference Include="DotNetEnv" Version="3.2.0" />
+    <PackageReference Include="Supabase" Version="8.16.0" />
+    <PackageReference Include="System.Net.Http" Version="4.3.4" />
+
+The System.Net.Http package is explicitly listed in the supplied
+project file. Modern .NET target frameworks already provide
+HttpClient through the framework, so this explicit package may not
+be necessary for every project configuration.
+
+The relevant package references are:
+
+    <ItemGroup>
+      <PackageReference Include="DotNetEnv" Version="3.2.0" />
+      <PackageReference Include="Supabase" Version="8.16.0" />
+      <PackageReference Include="System.Net.Http" Version="4.3.4" />
+    </ItemGroup>
+
+Restore and build the project after changing package references:
+
+    dotnet restore
+    dotnet build
+
+
+4.11 TROUBLESHOOTING
+--------------------
+
+ENVIRONMENT VARIABLES RETURN NULL
+
+Check that:
+
+    1. The .env file exists.
+    2. The variable names match exactly.
+    3. Env.Load() runs before the Supabase client is created.
+    4. The application's working directory allows Env.Load()
+       to locate the .env file.
+    5. The values do not contain accidental quotation marks
+       or extra characters.
+
+
+SUPABASE CLIENT INITIALIZATION FAILS
+
+Check that:
+
+    1. SUPABASE_URL is the correct project URL.
+    2. SUPABASE_KEY is the correct publishable key.
+    3. The application has an internet connection.
+    4. The NuGet packages have been restored.
+    5. The client is initialized asynchronously.
+
+
+SECRET API KEY REQUIRED
+
+Do not solve this by placing a service_role or secret key in
+the game client.
+
+Check whether the requested endpoint or operation is intended
+for client-side access. Use the publishable key for supported
+client operations, configure RLS for database access, and move
+privileged operations to a trusted backend.
+
+
+CONNECTION TEST SUCCEEDS BUT DATABASE REQUEST FAILS
+
+A successful Auth health check only verifies connectivity to
+the Auth service.
+
+Database requests have their own requirements, including:
+
+    - Correct table and schema.
+    - Correct request or query.
+    - Appropriate Row Level Security policies.
+    - A valid authenticated user when the policy requires one.
+    - Permissions for the requested operation.
+
+
+4.12 QUICK REFERENCE
+--------------------
+
+Install packages:
+
+    dotnet add package DotNetEnv --version 3.2.0
+    dotnet add package Supabase --version 8.16.0
+
+Environment variables:
+
+    SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+    SUPABASE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+
+Load .env:
+
+    using DotNetEnv;
+
+    Env.Load();
+
+Retrieve values:
+
+    string url =
+        Environment.GetEnvironmentVariable("SUPABASE_URL");
+
+    string key =
+        Environment.GetEnvironmentVariable("SUPABASE_KEY");
+
+Create client:
+
+    var options = new SupabaseOptions
+    {
+        AutoConnectRealtime = true
+    };
+
+    var supabase = new Supabase.Client(url, key, options);
+
+Initialize:
+
+    await supabase.InitializeAsync();
+
+Build:
+
+    dotnet restore
+    dotnet build
+
+
+END OF SECTION 04
+=================
+
+NEXT SECTION:
+GAME FILE STRUCTURE
