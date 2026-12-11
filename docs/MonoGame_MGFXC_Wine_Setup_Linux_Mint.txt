@@ -1,0 +1,37 @@
+MonoGame MGFXC Wine Setup on Linux Mint 22 (Zena)
+=================================================
+
+Step 1: Clean up the broken files and install WineHQ
+----------------------------------------------------
+
+sudo rm -f /etc/apt/keyrings/winehq-archive.key /etc/apt/sources.list.d/winehq*
+sudo dpkg --add-architecture i386
+sudo mkdir -pm755 /etc/apt/keyrings
+sudo wget -O /etc/apt/keyrings/winehq-archive.key https://dl.winehq.org/wine-builds/winehq.key
+sudo wget -NP /etc/apt/sources.list.d/ https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
+sudo apt update
+sudo apt install --install-recommends winehq-stable
+
+Note: If winehq-stable still says "Unable to locate package" on your mirror,
+replace winehq-stable with winehq-staging in the last command.
+
+
+Step 2: Run the official MonoGame Wine setup script
+---------------------------------------------------
+
+rm -rf ~/.winemonogame
+wget -qO- https://monogame.net/downloads/net9_mgfxc_wine_setup.sh | bash
+
+If Wine 10+ is installed and wine64 is not created automatically, create
+the compatibility link before running the setup script:
+
+sudo ln -s /usr/bin/wine /usr/local/bin/wine64
+
+
+Step 3: Set MGFXC_WINE_PATH permanently and run the project
+-----------------------------------------------------------
+
+echo 'export MGFXC_WINE_PATH="$HOME/.winemonogame"' >> ~/.bashrc
+source ~/.bashrc
+cd ~/MyFirstGame
+dotnet run

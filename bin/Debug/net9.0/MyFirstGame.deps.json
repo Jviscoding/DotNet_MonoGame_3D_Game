@@ -10,6 +10,7 @@
         "dependencies": {
           "DotNetEnv": "3.2.0",
           "Gum.MonoGame": "2026.12.2.1",
+          "H073.HxGLTF.MonoGame": "2.0.0",
           "MonoGame.Framework.DesktopGL": "3.8.6.1",
           "PhotonRealtime.Net": "5.1.21",
           "Supabase": "8.16.0",
@@ -18,6 +19,17 @@
         },
         "runtime": {
           "MyFirstGame.dll": {}
+        }
+      },
+      "BCnEncoder.Net/2.1.0": {
+        "dependencies": {
+          "Microsoft.Toolkit.HighPerformance": "7.0.2"
+        },
+        "runtime": {
+          "lib/netstandard2.1/BCnEncoder.dll": {
+            "assemblyVersion": "2.1.0.0",
+            "fileVersion": "2.1.0.0"
+          }
         }
       },
       "BirdMessenger/4.0.0": {
@@ -88,6 +100,50 @@
           "lib/net8.0/MonoGameGum.dll": {
             "assemblyVersion": "2026.12.2.1",
             "fileVersion": "2026.12.2.1"
+          }
+        }
+      },
+      "H073.HxGLTF/2.0.0": {
+        "runtime": {
+          "lib/net8.0/HxGLTF.dll": {
+            "assemblyVersion": "2.0.0.0",
+            "fileVersion": "2.0.0.0"
+          }
+        }
+      },
+      "H073.HxGLTF.MonoGame/2.0.0": {
+        "dependencies": {
+          "H073.HxGLTF": "2.0.0",
+          "H073.ModelKit": "1.0.0",
+          "MonoGame.Framework.DesktopGL": "3.8.6.1",
+          "StbImageSharp": "2.30.15"
+        },
+        "runtime": {
+          "lib/net8.0/HxGLTF.Monogame.dll": {
+            "assemblyVersion": "2.0.0.0",
+            "fileVersion": "2.0.0.0"
+          }
+        }
+      },
+      "H073.ModelKit/1.0.0": {
+        "dependencies": {
+          "BCnEncoder.Net": "2.1.0",
+          "K4os.Compression.LZ4": "1.3.8",
+          "MonoGame.Framework.DesktopGL": "3.8.6.1",
+          "StbImageSharp": "2.30.15"
+        },
+        "runtime": {
+          "lib/net8.0/ModelKit.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "K4os.Compression.LZ4/1.3.8": {
+        "runtime": {
+          "lib/net6.0/K4os.Compression.LZ4.dll": {
+            "assemblyVersion": "1.3.8.0",
+            "fileVersion": "1.3.8.0"
           }
         }
       },
@@ -195,6 +251,14 @@
           "lib/net6.0/Microsoft.IO.RecyclableMemoryStream.dll": {
             "assemblyVersion": "3.0.1.0",
             "fileVersion": "3.0.1.0"
+          }
+        }
+      },
+      "Microsoft.Toolkit.HighPerformance/7.0.2": {
+        "runtime": {
+          "lib/net5.0/Microsoft.Toolkit.HighPerformance.dll": {
+            "assemblyVersion": "7.0.0.0",
+            "fileVersion": "7.0.2.1"
           }
         }
       },
@@ -325,6 +389,14 @@
           "lib/net9.0/SharpCompress.dll": {
             "assemblyVersion": "0.48.0.0",
             "fileVersion": "0.48.0.0"
+          }
+        }
+      },
+      "StbImageSharp/2.30.15": {
+        "runtime": {
+          "lib/netstandard2.0/StbImageSharp.dll": {
+            "assemblyVersion": "2.30.15.0",
+            "fileVersion": "2.30.15.0"
           }
         }
       },
@@ -512,6 +584,13 @@
       "serviceable": false,
       "sha512": ""
     },
+    "BCnEncoder.Net/2.1.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-bBKYUDhpYenmp8vy5BVUHmS2LFym0NMga9V+S1eMJ+4zQLBwDw63Bs83AKOyqBKC2AqqgxXdTFA2a2V+SmGoIw==",
+      "path": "bcnencoder.net/2.1.0",
+      "hashPath": "bcnencoder.net.2.1.0.nupkg.sha512"
+    },
     "BirdMessenger/4.0.0": {
       "type": "package",
       "serviceable": true,
@@ -560,6 +639,34 @@
       "sha512": "sha512-KTml94QM8EK7UbVHjjaSZYJBo3aqYVWuFMak1yuhlWDCi9D+gn1LiEp917r1JvlCYPcxMns+tTKNhVxPcgVezw==",
       "path": "gum.monogame/2026.12.2.1",
       "hashPath": "gum.monogame.2026.12.2.1.nupkg.sha512"
+    },
+    "H073.HxGLTF/2.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-efoy6RZQFv/GiVRmEtk/x46TRAmz1xN3+Poj90EeS/LrxlyAvilZvW0vJsWZ4AsGJKkM9zrAe73v1jhUcYCWUg==",
+      "path": "h073.hxgltf/2.0.0",
+      "hashPath": "h073.hxgltf.2.0.0.nupkg.sha512"
+    },
+    "H073.HxGLTF.MonoGame/2.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-74JHI8cCqUcRxpNBPM+S98iyilMyNIH4+5j1/pUDfInbe5zmEt96nySHMGxEFlm7lALumGjMZDV5p18cD+uAWQ==",
+      "path": "h073.hxgltf.monogame/2.0.0",
+      "hashPath": "h073.hxgltf.monogame.2.0.0.nupkg.sha512"
+    },
+    "H073.ModelKit/1.0.0": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-trTxgw+IFEBNZhPbcx8wa+Vh3lYLqekJ660g9ceYETZj60LHbLzQdtELVEts1j9Nik5EeDgE6jfZaWkJfy4q7Q==",
+      "path": "h073.modelkit/1.0.0",
+      "hashPath": "h073.modelkit.1.0.0.nupkg.sha512"
+    },
+    "K4os.Compression.LZ4/1.3.8": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-LhwlPa7c1zs1OV2XadMtAWdImjLIsqFJPoRcIWAadSRn0Ri1DepK65UbWLPmt4riLqx2d40xjXRk0ogpqNtK7g==",
+      "path": "k4os.compression.lz4/1.3.8",
+      "hashPath": "k4os.compression.lz4.1.3.8.nupkg.sha512"
     },
     "Microsoft.Bcl.TimeProvider/8.0.1": {
       "type": "package",
@@ -638,6 +745,13 @@
       "path": "microsoft.io.recyclablememorystream/3.0.1",
       "hashPath": "microsoft.io.recyclablememorystream.3.0.1.nupkg.sha512"
     },
+    "Microsoft.Toolkit.HighPerformance/7.0.2": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-tG6v0AhDw/yJMtiH/tI4F6I/+sNIfu4++6WFfN73FyNcPh31et33w45wo8Lx1sfxcfLtkYk+w2fvU/MubYg4VQ==",
+      "path": "microsoft.toolkit.highperformance/7.0.2",
+      "hashPath": "microsoft.toolkit.highperformance.7.0.2.nupkg.sha512"
+    },
     "MimeMapping/4.0.0": {
       "type": "package",
       "serviceable": true,
@@ -679,6 +793,13 @@
       "sha512": "sha512-6k0Sa9gf85Sz9Npy7jnn5UPerejrAa3FxU9Gq5T6PwFWHUhUIdF903TjPiJtrYjXFJsXbnccaWSNMHzEg27DwQ==",
       "path": "sharpcompress/0.48.0",
       "hashPath": "sharpcompress.0.48.0.nupkg.sha512"
+    },
+    "StbImageSharp/2.30.15": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-7QqbupVhz2kcFUPTgMw4iHR9rYDHGundzzee19Mwmd1typ2Lnv8EVJcLJxlkeBM2+4ex0NwsMtdbGSJctp1XCQ==",
+      "path": "stbimagesharp/2.30.15",
+      "hashPath": "stbimagesharp.2.30.15.nupkg.sha512"
     },
     "Supabase/8.16.0": {
       "type": "package",

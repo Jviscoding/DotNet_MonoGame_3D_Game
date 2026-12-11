@@ -123,6 +123,10 @@
               "target": "Package",
               "version": "[2026.12.2.1, )"
             },
+            "H073.HxGLTF.MonoGame": {
+              "target": "Package",
+              "version": "[2.0.0, )"
+            },
             "MonoGame.Content.Builder.Task": {
               "target": "Package",
               "version": "[3.8.6.1, )"

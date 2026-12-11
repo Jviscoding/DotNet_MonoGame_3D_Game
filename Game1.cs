@@ -1,265 +1,283 @@
 ﻿
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using Gum;
-using Gum.Forms.Controls;
-using Gum.Forms.DefaultVisuals.V3;
-using Gum.Wireframe;
+using System.IO;
+
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using MyFirstGame.Networking;
-using MyFirstGame.Services;
-using MyFirstGame.UI.Components;
+
+using ModelKit;
+using HxGLTF.Monogame;
 
 namespace MyFirstGame;
 
 public class Game1 : Game {
     private readonly GraphicsDeviceManager _graphics;
+
     private SpriteBatch _spriteBatch;
-
-    private SupabaseService _supabase;
-
-    private PhotonManager _photon;
     private SpriteFont _font;
-    private Texture2D pixel;
-    private Texture2D _pixel;
-    private GumService GumUI => GumService.Default;
 
-    private CustomTextBox textBox;
+    // GLB rendering
+    private SceneInstance _sceneInstance;
+    private Effect _skinnedEffect;
 
-    private BasicEffect _effect;
-    private VertexPositionColor[] _cubeVertices;
+    private readonly List<RenderCommand> _renderCommands = new();
+    private readonly Matrix[] _bonePalette = new Matrix[64];
 
-    private float _rotation = 0f;
+    // Character rotation
+    private float _rotationX;
+    private float _rotationY;
 
-    private float _previousMousePosX = 0;
-    private float _previousMousePosY = 0;
+    // Mouse input
+    private MouseState _previousMouseState;
 
-    private float _rotationY = 0;
-    private float _rotationX = 0;
+    // FPS counter
+    private float _fpsElapsed;
+    private int _fpsFrameCount;
+    private int _fps;
+
     public Game1() {
-
         _graphics = new GraphicsDeviceManager(this);
+
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-        IsFixedTimeStep = true;
-        TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 144.0);
 
-        // _supabase = new();
-    }
-
-    private void CreateCube() {
-        var vertices = new List<VertexPositionColor>();
-
-        float s = 1f;
-
-        // Front face
-        AddFace(vertices,
-            new Vector3(-s, -s, s),
-            new Vector3(-s, s, s),
-            new Vector3(s, s, s),
-            new Vector3(s, -s, s),
-            Color.Red);
-
-        // Back face
-        AddFace(vertices,
-            new Vector3(s, -s, -s),
-            new Vector3(s, s, -s),
-            new Vector3(-s, s, -s),
-            new Vector3(-s, -s, -s),
-            Color.Blue);
-
-        // Left face
-        AddFace(vertices,
-            new Vector3(-s, -s, -s),
-            new Vector3(-s, s, -s),
-            new Vector3(-s, s, s),
-            new Vector3(-s, -s, s),
-            Color.Green);
-
-        // Right face
-        AddFace(vertices,
-            new Vector3(s, -s, s),
-            new Vector3(s, s, s),
-            new Vector3(s, s, -s),
-            new Vector3(s, -s, -s),
-            Color.Yellow);
-
-        // Top face
-        AddFace(vertices,
-            new Vector3(-s, s, s),
-            new Vector3(-s, s, -s),
-            new Vector3(s, s, -s),
-            new Vector3(s, s, s),
-            Color.Orange);
-
-        // Bottom face
-        AddFace(vertices,
-            new Vector3(-s, -s, -s),
-            new Vector3(-s, -s, s),
-            new Vector3(s, -s, s),
-            new Vector3(s, -s, -s),
-            Color.Purple);
-
-        _cubeVertices = vertices.ToArray();
-    }
-
-    private void AddFace(List<VertexPositionColor> vertices, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color) {
-
-        // First triangle
-        vertices.Add(new VertexPositionColor(a, color));
-        vertices.Add(new VertexPositionColor(b, color));
-        vertices.Add(new VertexPositionColor(c, color));
-
-        // Second triangle
-        vertices.Add(new VertexPositionColor(a, color));
-        vertices.Add(new VertexPositionColor(c, color));
-        vertices.Add(new VertexPositionColor(d, color));
+        IsFixedTimeStep = false;
+        _graphics.SynchronizeWithVerticalRetrace = false;
     }
 
     protected override void Initialize() {
-        // TODO: Add your initialization logic here
-        // GumUI.Initialize(this, Gum.Forms.DefaultVisualsVersion.V3);
-
         base.Initialize();
-
-    }
-
-    private async Task InitializeServicesAsync() {
-        await _supabase.TestConnection();
-
     }
 
     protected override void LoadContent() {
+        _spriteBatch = new SpriteBatch(GraphicsDevice);
 
-        // _photon = new PhotonManager();
+        _font = Content.Load<SpriteFont>("Fonts/MyFont");
+        _skinnedEffect = Content.Load<Effect>("Effects/Skinned");
 
-        // var settings = _photon.CreateSettings();
+        LoadCharacter();
+    }
 
-        // Console.WriteLine(settings.AppIdRealtime);
-        // Console.WriteLine(settings.AppVersion);
+    private void LoadCharacter() {
+        string modelPath = Path.Combine(
+            AppContext.BaseDirectory,
+            "Content",
+            "Models",
+            "blocky_01_hero.glb"
+        );
 
+        if (!File.Exists(modelPath)) {
+            throw new FileNotFoundException(
+                "Character model was not found.",
+                modelPath
+            );
+        }
 
-        // // _photon.ConnectPhotonServer();
+        var parsed = GlbModelLoader.Parse(modelPath);
 
-        // _ = InitializeServicesAsync();
+        Scene scene = GlbModelLoader.Upload(
+            GraphicsDevice,
+            parsed
+        );
 
-        // GumUI.UseKeyboardDefaults();
+        Console.WriteLine($"Loaded scene: {scene.GetType().FullName}");
 
+        _sceneInstance = new SceneInstance(scene);
 
-        // GumUI.UseGamepadDefaults();
+        bool started = _sceneInstance.Play(
+            "idle",
+            true,
+            0.2f
+        );
 
-
-        // textBox = new CustomTextBox(new Rectangle(100, 100, 100, 100));
-        // textBox.setCallbacks(() => { Console.WriteLine("HEE"); });
-
-
-
-
-
-
-
-        // _spriteBatch = new SpriteBatch(GraphicsDevice);
-
-        // _font = Content.Load<SpriteFont>("Fonts/MyFont");
-
-        // textbox = new TextBox(new Rectangle((int)screenCenter.X - 150, 100, 300, 50));
-        // _pixel = new Texture2D(GraphicsDevice, 1, 1);
-        // _pixel.SetData(new[] { Color.White });
-
-        _effect = new BasicEffect(GraphicsDevice) {
-            VertexColorEnabled = true
-        };
-
-        CreateCube();
-
+        Console.WriteLine($"Idle animation started: {started}");
     }
 
     protected override void Update(GameTime gameTime) {
-        if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape)) {
+        if (
+            GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
+            Keyboard.GetState().IsKeyDown(Keys.Escape)
+        ) {
             Exit();
-
         }
-        // GumUI.Update(gameTime);
-
-
-        // textBox.Update(gameTime);
-
-        // _photon.Update();
-
-        // textbox.SetCallbacks(() => { Console.WriteLine("HAHAHAHA"); });
 
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-
-        base.Update(gameTime);
+        UpdateAnimation(deltaTime);
+        UpdateMouseRotation();
+        UpdateFPS(deltaTime);
 
         base.Update(gameTime);
     }
-    protected override void Draw(GameTime gameTime) {
-        GraphicsDevice.Clear(Color.CornflowerBlue);
 
-        // _spriteBatch.Begin();
+    private void UpdateAnimation(float deltaTime) {
+        _sceneInstance?.Update(deltaTime);
+    }
 
-        // GumUI.Draw();
-
+    private void UpdateMouseRotation() {
         MouseState mouse = Mouse.GetState();
 
-        int mouseX = mouse.X;
-        int mouseY = mouse.Y;
-        float sensitivity = 0.01f;
-
-        float deltaX = mouse.X - _previousMousePosX;
-        float deltaY = mouse.Y - _previousMousePosY;
-
         if (mouse.LeftButton == ButtonState.Pressed) {
+            const float sensitivity = 0.01f;
+
+            float deltaX = mouse.X - _previousMouseState.X;
+            float deltaY = mouse.Y - _previousMouseState.Y;
+
             _rotationY += deltaX * sensitivity;
             _rotationX += deltaY * sensitivity;
         }
 
+        _previousMouseState = mouse;
+    }
 
-        GraphicsDevice.DepthStencilState = DepthStencilState.Default;
-        GraphicsDevice.RasterizerState = RasterizerState.CullNone;
+    private void UpdateFPS(float deltaTime) {
+        _fpsElapsed += deltaTime;
+        _fpsFrameCount++;
 
-        // World Matrix
-        _effect.World = Matrix.CreateRotationX(_rotationX) * Matrix.CreateRotationY(_rotationY);
-        // Camera
-        _effect.View = Matrix.CreateLookAt(
-            new Vector3(0, 0, 5),
-            Vector3.Zero,
-            Vector3.Up
+        if (_fpsElapsed >= 1f) {
+            _fps = (int)Math.Round(
+                _fpsFrameCount / _fpsElapsed
+            );
+
+            _fpsElapsed = 0f;
+            _fpsFrameCount = 0;
+        }
+    }
+
+    protected override void Draw(GameTime gameTime) {
+        GraphicsDevice.Clear(Color.CornflowerBlue);
+
+        DrawCharacter();
+        DrawDebugInformation();
+
+        base.Draw(gameTime);
+    }
+
+    private Matrix CreateCharacterWorldMatrix(Matrix modelWorld) {
+        Matrix rotation = Matrix.CreateFromYawPitchRoll(
+            _rotationY,
+            _rotationX,
+            0f
         );
 
-        // Projection
-        _effect.Projection = Matrix.CreatePerspectiveFieldOfView(
+        return rotation * modelWorld;
+    }
+
+    private Matrix CreateViewMatrix() {
+        return Matrix.CreateLookAt(
+            new Vector3(0, 1, 5),
+            new Vector3(0, 1, 0),
+            Vector3.Up
+        );
+    }
+
+    private Matrix CreateProjectionMatrix() {
+        return Matrix.CreatePerspectiveFieldOfView(
             MathHelper.ToRadians(45f),
             GraphicsDevice.Viewport.AspectRatio,
             0.1f,
             100f
         );
+    }
 
-        // Render
-        foreach (EffectPass pass in _effect.CurrentTechnique.Passes) {
-            pass.Apply();
+    private void DrawCharacter() {
+        if (_sceneInstance == null)
+            return;
 
-            GraphicsDevice.DrawUserPrimitives(
-                PrimitiveType.TriangleList,
-                _cubeVertices,
-                0,
-                _cubeVertices.Length / 3
+        GraphicsDevice.DepthStencilState = DepthStencilState.Default;
+        GraphicsDevice.RasterizerState = RasterizerState.CullNone;
+        GraphicsDevice.BlendState = BlendState.Opaque;
+
+        Matrix view = CreateViewMatrix();
+        Matrix projection = CreateProjectionMatrix();
+
+        _renderCommands.Clear();
+
+        _sceneInstance.CollectRenderCommands(_renderCommands);
+
+        foreach (RenderCommand command in _renderCommands) {
+            DrawRenderCommand(command, view, projection);
+        }
+    }
+
+    private void DrawRenderCommand(
+        RenderCommand command,
+        Matrix view,
+        Matrix projection
+    ) {
+        // Initialize bone palette
+        Array.Fill(_bonePalette, Matrix.Identity);
+
+        if (command.BoneMatrices != null) {
+            if (command.BoneMatrices.Length > _bonePalette.Length) {
+                throw new InvalidOperationException(
+                    "Character has more bones than the shader supports."
+                );
+            }
+
+            Array.Copy(
+                command.BoneMatrices,
+                _bonePalette,
+                command.BoneMatrices.Length
             );
         }
 
+        // Character world transformation
+        Matrix world = CreateCharacterWorldMatrix(
+            command.WorldTransform
+        );
 
-        _previousMousePosX = mouseX;
-        _previousMousePosY = mouseY;
+        // Shader parameters
+        _skinnedEffect.Parameters["World"].SetValue(world);
+        _skinnedEffect.Parameters["View"].SetValue(view);
+        _skinnedEffect.Parameters["Projection"].SetValue(projection);
+        _skinnedEffect.Parameters["Bones"].SetValue(_bonePalette);
 
-        // _spriteBatch.End();
+        _skinnedEffect.Parameters["MaterialColor"].SetValue(
+            command.Material.Color.ToVector4()
+        );
 
-        // // TODO: Add your drawing code here
+        // Bind buffers
+        GraphicsDevice.SetVertexBuffer(command.VertexBuffer);
+        GraphicsDevice.Indices = command.IndexBuffer;
 
-        base.Draw(gameTime);
+        // Draw mesh
+        foreach (EffectPass pass in _skinnedEffect.CurrentTechnique.Passes) {
+            pass.Apply();
+
+            GraphicsDevice.DrawIndexedPrimitives(
+                command.PrimitiveType,
+                0,
+                0,
+                command.PrimitiveCount
+            );
+        }
+    }
+
+    private void DrawDebugInformation() {
+        _spriteBatch.Begin();
+
+        _spriteBatch.DrawString(
+            _font,
+            $"FPS: {_fps}",
+            Vector2.Zero,
+            Color.White,
+            0f,
+            Vector2.Zero,
+            0.5f,
+            SpriteEffects.None,
+            0f
+        );
+
+        _spriteBatch.End();
+    }
+
+    protected override void UnloadContent() {
+        _sceneInstance?.Dispose();
+        _skinnedEffect?.Dispose();
+
+        base.UnloadContent();
     }
 }

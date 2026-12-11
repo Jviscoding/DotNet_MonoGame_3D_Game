@@ -19,3 +19,10 @@
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /build:Fonts/MyFont.spritefont
+
+
+#---------------------------------- Effects ----------------------------------#
+#begin Effects/Skinned.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Skinned.fx
