@@ -1,0 +1,40 @@
+
+name: Build MyFirstGame
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build on Linux
+    runs-on: ubuntu-latest
+
+    env:
+      MGFXC_WINE_PATH: /home/runner/.winemonogame
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Install Wine dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget curl p7zip-full wine64
+
+      - name: Configure MonoGame shader compiler
+        run: |
+          wget -qO- https://monogame.net/downloads/net9_mgfxc_wine_setup.sh | bash
+
+      - name: Restore dependencies
+        run: dotnet restore MyFirstGame.csproj
+
+      - name: Build game
+        run: dotnet build MyFirstGame.csproj --configuration Release --no-restore
