@@ -1,0 +1,1380 @@
+MONOGAME ANDROID INTEGRATION & DEVELOPMENT NOTES
+
+Project: MyFirstGame Developer: Jviscoding Repository:
+https://github.com/Jviscoding/DotNet_MonoGame_3D_Game Development
+Environment: Linux Mint 22.3 Zena Desktop Framework: MonoGame DesktopGL
+Android Framework: MonoGame Android Target Framework: .NET 9
+Documentation Date: December 12, 2026 Status: Android project
+successfully builds; actual 3D character rendering remains to be
+verified.
+
+1. PROJECT BACKGROUND
+
+1.1 Original project
+
+The original project is a C# MonoGame application developed for desktop.
+
+Its purpose is to serve as the foundation for a future 3D MMORPG project
+inspired by games such as Pacifica Online.
+
+The existing project already contains several systems:
+
+-   MonoGame graphics initialization.
+-   3D model loading.
+-   GLTF/GLB asset support.
+-   Character skeleton and animation handling.
+-   Custom shader support.
+-   Camera and rotation logic.
+-   FPS monitoring.
+-   Mouse-based interaction.
+-   Photon networking integration.
+-   Supabase integration.
+-   Gum UI integration.
+
+The original desktop project is located at:
+
+    ~/MyFirstGame
+
+1.2 Why Android integration was introduced
+
+The objective was to extend the existing game to Android without
+immediately rebuilding the entire game from scratch.
+
+The intended architecture is to maintain separate platform projects:
+
+-   Desktop project: uses MonoGame DesktopGL.
+-   Android project: uses MonoGame Android.
+
+Both projects should eventually share as much game logic and reusable
+code as possible.
+
+The initial experiment was intentionally simple:
+
+Copy the existing desktop Game1.cs into the Android project and
+determine whether it compiles.
+
+This was useful because it allowed us to identify platform compatibility
+problems before attempting a larger architectural refactor.
+
+2. DEVELOPMENT ENVIRONMENT
+
+The integration was performed on Linux Mint 22.3 Zena.
+
+2.1 Development tools
+
+The following tools were already installed or configured:
+
+    Operating System:       Linux Mint 22.3
+    .NET SDK:               10.0.404
+    Original target:        net9.0
+    Android target:         net9.0-android
+    Java:                   Java 17
+    Android SDK:            Installed locally
+    ADB:                    37.0.3
+    MonoGame:               3.8.6.1
+    Android API target:     35
+    Minimum Android API:    21
+
+The Android SDK location is:
+
+    /home/jvliguit/Android/Sdk
+
+The environment variable is:
+
+    ANDROID_HOME=/home/jvliguit/Android/Sdk
+
+2.2 Verify .NET installation
+
+Command:
+
+    dotnet --version
+
+Recorded output:
+
+    10.0.404
+
+Although the installed SDK is .NET 10, the game projects currently
+target .NET 9.
+
+.NET SDK versions and project target frameworks are different things.
+Installing a newer SDK does not automatically change the target
+framework of an existing project.
+
+2.3 Install the Android workload
+
+The Android workload was installed through:
+
+    dotnet workload install android
+
+This provides the .NET tooling needed to build Android applications.
+
+2.4 Verify the Android workload
+
+Command:
+
+    dotnet workload list
+
+The Android workload should appear in the installed workload list.
+
+2.5 Verify Android SDK and ADB
+
+Check the Android SDK path:
+
+    echo $ANDROID_HOME
+
+Expected path:
+
+    /home/jvliguit/Android/Sdk
+
+Check ADB:
+
+    adb version
+
+Recorded version:
+
+    Android Debug Bridge version 37.0.3
+
+3. CREATING THE ANDROID PROJECT
+
+3.1 Verify the MonoGame Android template
+
+Before creating the project, the installed templates were inspected:
+
+    dotnet new list mgandroid
+
+The following template was available:
+
+    MonoGame Android Application
+
+This confirmed that the MonoGame Android project template was installed.
+
+3.2 Create the Android project
+
+From the original game directory:
+
+    cd ~/MyFirstGame
+
+Create the Android project:
+
+    dotnet new mgandroid -o Android
+
+This generated a separate Android application inside the existing game
+repository.
+
+3.3 Resulting project structure
+
+    MyFirstGame/
+    |
+    |-- MyFirstGame.csproj
+    |-- Program.cs
+    |-- Game1.cs
+    |
+    |-- Content/
+    |   |-- Content.mgcb
+    |
+    |-- Libraries/
+    |   |-- photon-dotnet-sdk_v5-1-21/
+    |
+    |-- Android/
+        |-- Android.csproj
+        |-- AndroidManifest.xml
+        |-- Activity1.cs
+        |-- Game1.cs
+        |
+        |-- Content/
+        |   |-- Content.mgcb
+        |
+        |-- Resources/
+        |-- .config/
+        |-- .vscode/
+
+The two projects have different responsibilities:
+
+    MyFirstGame.csproj       Original desktop project configuration
+    Android/Android.csproj   Android project configuration
+    Program.cs               Desktop application entry point
+    Android/Activity1.cs     Android application entry point
+    Game1.cs                 Desktop game implementation
+    Android/Game1.cs         Android game implementation
+
+The Android project has its own Content directory. Its Content.mgcb
+should not be replaced blindly with the desktop project’s content
+configuration.
+
+4. ANDROID PROJECT CONFIGURATION
+
+4.1 Android.csproj
+
+The Android project initially used the following configuration:
+
+    <Project Sdk="Microsoft.NET.Sdk">
+      <PropertyGroup>
+        <TargetFramework>net9.0-android</TargetFramework>
+        <RootNamespace>MyFirstGame.AndroidApp</RootNamespace>
+        <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+        <OutputType>Exe</OutputType>
+        <ApplicationId>com.jviscoding.myfirstgame</ApplicationId>
+        <ApplicationVersion>1</ApplicationVersion>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+      </PropertyGroup>
+
+      <ItemGroup>
+        <PackageReference Include="MonoGame.Content.Builder.Task"
+                          Version="3.8.6.1" />
+        <PackageReference Include="MonoGame.Framework.Android"
+                          Version="3.8.6.1" />
+      </ItemGroup>
+    </Project>
+
+4.2 Explanation of important properties
+
+TargetFramework:
+
+    <TargetFramework>net9.0-android</TargetFramework>
+
+Specifies that the application targets Android using .NET 9.
+
+RootNamespace:
+
+    <RootNamespace>MyFirstGame.AndroidApp</RootNamespace>
+
+Defines the default namespace for the Android project.
+
+SupportedOSPlatformVersion:
+
+    <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+
+Sets Android API 21 as the minimum supported platform version.
+
+ApplicationId:
+
+    <ApplicationId>com.jviscoding.myfirstgame</ApplicationId>
+
+Defines the Android application’s unique package identifier. This
+identifier is important when installing, updating, and identifying the
+application through ADB.
+
+MonoGame.Framework.Android provides the Android-specific MonoGame
+framework implementation.
+
+MonoGame.Content.Builder.Task provides the content-building integration
+used by MonoGame.
+
+5. ANDROID ACTIVITY AND GAME INITIALIZATION
+
+5.1 Understanding Activity1.cs
+
+Unlike the desktop application, Android applications are launched
+through Android activities.
+
+The Android project template generated an Activity1.cs file.
+
+Its responsibility is to initialize the MonoGame application and provide
+the Android view used to display the game.
+
+The existing activity was:
+
+    using Android.App;
+    using Android.Content.PM;
+    using Android.OS;
+    using Android.Views;
+    using Microsoft.Xna.Framework;
+    using MyFirstGame.AndroidApp;
+
+    namespace Android
+    {
+        [Activity(
+            Label = "@string/app_name",
+            MainLauncher = true,
+            Icon = "@drawable/icon",
+            AlwaysRetainTaskState = true,
+            LaunchMode = LaunchMode.SingleInstance,
+            ScreenOrientation = ScreenOrientation.FullUser,
+            ConfigurationChanges = ConfigChanges.Orientation |
+                                   ConfigChanges.Keyboard |
+                                   ConfigChanges.KeyboardHidden |
+                                   ConfigChanges.ScreenSize
+        )]
+        public class Activity1 : AndroidGameActivity
+        {
+            private Game1 _game;
+            private View _view;
+
+            protected override void OnCreate(Bundle bundle)
+            {
+                base.OnCreate(bundle);
+
+                _game = new Game1();
+
+                _view = _game.Services.GetService(typeof(View)) as View;
+
+                SetContentView(_view);
+
+                _game.Run();
+            }
+        }
+    }
+
+5.2 Important parts
+
+AndroidGameActivity:
+
+    public class Activity1 : AndroidGameActivity
+
+This is the Android-specific activity base class used by the MonoGame
+application.
+
+Game initialization:
+
+    _game = new Game1();
+
+Creates the actual MonoGame game instance.
+
+View retrieval:
+
+    _view = _game.Services.GetService(typeof(View)) as View;
+
+Retrieves the Android view associated with the game.
+
+Display the game:
+
+    SetContentView(_view);
+
+Sets the game view as the activity’s content.
+
+Start the game:
+
+    _game.Run();
+
+Starts the MonoGame game loop.
+
+6. ANDROID NAMESPACE ERROR AND RESOLUTION
+
+One of the first problems encountered was a namespace-related
+compilation error.
+
+The Android activity could not resolve the Game1 class.
+
+The desktop and Android projects did not use the same namespace.
+
+The Android Game1.cs file was using:
+
+    namespace MyFirstGame.AndroidApp;
+
+However, Activity1.cs was using:
+
+    namespace Android
+
+Consequently, the activity could not automatically find the Game1 class.
+
+Resolution:
+
+Add the following using directive:
+
+    using MyFirstGame.AndroidApp;
+
+This allows Activity1.cs to reference the Android project’s Game1 class.
+
+Lesson:
+
+A class being present in the same project does not mean it can be
+referenced without considering its namespace. Namespaces determine the
+logical organization and accessibility of types.
+
+After adding the correct namespace import, the number of compilation
+errors decreased.
+
+The original build had six reported errors. After resolving the
+namespace issue, five errors remained, related to the missing GLTF and
+ModelKit dependencies.
+
+7. ANDROID MANIFEST CONFIGURATION
+
+The Android manifest describes important application information to the
+Android operating system.
+
+The project used:
+
+    <?xml version="1.0" encoding="utf-8"?>
+    <manifest
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        package="com.jviscoding.myfirstgame"
+        android:versionCode="1"
+        android:versionName="1.0">
+
+        <uses-sdk
+            android:minSdkVersion="21"
+            android:targetSdkVersion="35" />
+
+        <uses-feature
+            android:glEsVersion="0x00020000"
+            android:required="true" />
+
+        <application android:label="Android"></application>
+
+    </manifest>
+
+7.1 Important configurations
+
+Package identifier:
+
+    package="com.jviscoding.myfirstgame"
+
+Identifies the Android application.
+
+Minimum SDK:
+
+    android:minSdkVersion="21"
+
+Specifies the minimum Android API level.
+
+Target SDK:
+
+    android:targetSdkVersion="35"
+
+Specifies the Android API level the application targets.
+
+OpenGL ES requirement:
+
+    <uses-feature
+        android:glEsVersion="0x00020000"
+        android:required="true" />
+
+Declares OpenGL ES 2.0 as a required graphics feature.
+
+Application label:
+
+    <application android:label="Android"></application>
+
+The initial label was Android. It can be changed to MyFirstGame for the
+final application identity.
+
+The Android application ID and its visible display name are separate
+concepts.
+
+8. INTEGRATING THE EXISTING DESKTOP GAME1.CS
+
+The next objective was to test whether the existing desktop game
+implementation could compile inside the Android project.
+
+Instead of rewriting the game, we copied the existing implementation.
+
+From the Android project directory:
+
+    cd ~/MyFirstGame/Android
+
+Copy the desktop Game1.cs:
+
+    cp ../Game1.cs Game1.cs
+
+The copied file’s namespace was then changed to:
+
+    namespace MyFirstGame.AndroidApp;
+
+8.1 What the copied Game1.cs already contains
+
+The desktop implementation includes several systems:
+
+-   MonoGame graphics initialization.
+-   Input handling.
+-   GLTF model loading.
+-   ModelKit scene handling.
+-   SceneInstance.
+-   RenderCommand.
+-   Character animation.
+-   Skeleton and bone palette handling.
+-   Custom skinned shader.
+-   SpriteFont.
+-   Character rotation.
+-   FPS monitoring.
+-   Mouse-based rotation.
+
+The model being loaded is:
+
+    Content/Models/blocky_01_hero.glb
+
+The animation being tested is:
+
+    idle
+
+The existing game also uses:
+
+    Effects/Skinned
+
+for its custom skinned rendering effect.
+
+Important distinction:
+
+Copying the source code does not automatically copy or rebuild all of
+its assets.
+
+The Android project still needs its own correctly built content assets
+and runtime-compatible graphics implementation.
+
+9. GLTF, HXGLTF AND MODELKIT INTEGRATION
+
+This was one of the most important parts of the Android integration.
+
+The existing desktop project already uses HxGLTF and ModelKit to load
+and work with GLTF/GLB models.
+
+When the desktop Game1.cs was copied into Android, the Android project
+did not initially recognize the corresponding types.
+
+The reported missing types included:
+
+    ModelKit
+    HxGLTF
+    SceneInstance
+    RenderCommand
+
+These errors were caused by the Android project not having the required
+package references.
+
+9.1 Existing desktop package reference
+
+The desktop project already included:
+
+    <PackageReference Include="H073.HxGLTF.MonoGame"
+                      Version="2.0.0" />
+
+The Android project initially had only:
+
+    <PackageReference Include="MonoGame.Content.Builder.Task"
+                      Version="3.8.6.1" />
+
+    <PackageReference Include="MonoGame.Framework.Android"
+                      Version="3.8.6.1" />
+
+Therefore, the Android project did not automatically have the same
+GLTF-related dependencies as the desktop project.
+
+9.2 Investigating the installed NuGet package
+
+Instead of immediately modifying the code, we inspected the NuGet
+package installation.
+
+The package was located at:
+
+    ~/.nuget/packages/h073.hxgltf.monogame/2.0.0/
+
+The available assemblies included:
+
+    lib/net10.0/HxGLTF.Monogame.dll
+    lib/net8.0/HxGLTF.Monogame.dll
+
+The ModelKit package was located at:
+
+    ~/.nuget/packages/h073.modelkit/1.0.0/
+
+Its assemblies included:
+
+    lib/net10.0/ModelKit.dll
+    lib/net8.0/ModelKit.dll
+
+This established that the packages had .NET 8 and .NET 10 assemblies
+available.
+
+However, the presence of these assemblies alone does not establish
+Android graphics-backend compatibility.
+
+9.3 Inspecting the package dependencies
+
+The package metadata was inspected using its .nuspec files.
+
+For H073.HxGLTF.MonoGame 2.0.0, the recorded dependency groups included:
+
+    <group targetFramework="net8.0">
+      <dependency id="H073.HxGLTF" version="2.0.0" />
+      <dependency id="H073.ModelKit" version="1.0.0" />
+      <dependency id="MonoGame.Framework.DesktopGL" version="3.8.4" />
+      <dependency id="StbImageSharp" version="2.30.15" />
+    </group>
+
+    <group targetFramework="net10.0">
+      <dependency id="H073.HxGLTF" version="2.0.0" />
+      <dependency id="H073.ModelKit" version="1.0.0" />
+      <dependency id="MonoGame.Framework.DesktopGL" version="3.8.4" />
+      <dependency id="StbImageSharp" version="2.30.15" />
+    </group>
+
+The ModelKit 1.0.0 package also declared:
+
+    <group targetFramework="net8.0">
+      <dependency id="BCnEncoder.Net" version="2.1.0" />
+      <dependency id="K4os.Compression.LZ4" version="1.3.8" />
+      <dependency id="MonoGame.Framework.DesktopGL" version="3.8.4" />
+      <dependency id="StbImageSharp" version="2.27.14" />
+    </group>
+
+    <group targetFramework="net10.0">
+      <dependency id="BCnEncoder.Net" version="2.1.0" />
+      <dependency id="K4os.Compression.LZ4" version="1.3.8" />
+      <dependency id="MonoGame.Framework.DesktopGL" version="3.8.4" />
+      <dependency id="StbImageSharp" version="2.27.14" />
+    </group>
+
+9.4 Why this dependency information matters
+
+The Android project uses:
+
+    <PackageReference Include="MonoGame.Framework.Android"
+                      Version="3.8.6.1" />
+
+However, HxGLTF and ModelKit declare a dependency on:
+
+    MonoGame.Framework.DesktopGL
+
+These are different MonoGame platform implementations.
+
+This creates an important compatibility question:
+
+Can a library compiled with a DesktopGL dependency work correctly inside
+an Android application using the Android graphics backend?
+
+It is important not to confuse three separate concepts:
+
+1.  .NET target framework compatibility.
+2.  NuGet dependency compatibility.
+3.  Graphics backend and runtime compatibility.
+
+A library can have a compatible .NET assembly while still depending on a
+platform-specific implementation that causes problems on another
+platform.
+
+Therefore, the package dependency metadata needed to be investigated
+before making any architectural decisions.
+
+9.5 The decision: perform a controlled build experiment
+
+Rather than immediately abandoning HxGLTF and ModelKit, we decided to
+test whether the package could at least be restored and compiled in the
+Android project.
+
+The command was:
+
+    cd ~/MyFirstGame
+
+    dotnet add Android/Android.csproj package H073.HxGLTF.MonoGame --version 2.0.0
+
+Then:
+
+    dotnet build Android/Android.csproj
+
+9.6 Actual result
+
+The Android project successfully built with HxGLTF and ModelKit
+dependencies included.
+
+This is an important result.
+
+It confirms that the current Android project can compile with the copied
+game source code and the GLTF-related dependencies.
+
+It does not yet prove that the GLTF loader, graphics resources, shaders,
+or rendering implementation work correctly at runtime.
+
+Current conclusion:
+
+We do not need to rewrite the entire character-loading system simply
+because we are targeting Android.
+
+The current package arrangement is sufficient for a successful build.
+
+However, the DesktopGL dependency remains something to monitor during
+runtime testing.
+
+10. UNDERSTANDING THE DIFFERENCE BETWEEN BUILDING AND RUNNING
+
+This distinction is particularly important for the next development
+stage.
+
+A successful build means the compiler and build system were able to
+process the source code and its dependencies.
+
+It does not automatically mean:
+
+-   The Android application launches successfully.
+-   The GLB file can be found.
+-   The GLB model can be parsed.
+-   Textures load correctly.
+-   GPU resources can be created.
+-   The custom shader works.
+-   The character is visible.
+-   Skeleton animation works.
+
+The next major objective is therefore to test the actual application on
+an Android device.
+
+11. BUILDING AND PUBLISHING THE ANDROID APK
+
+The Android project is located at:
+
+    ~/MyFirstGame/Android
+
+Navigate to it:
+
+    cd ~/MyFirstGame/Android
+
+11.1 Clean previous build output
+
+The following command was used during troubleshooting:
+
+    rm -rf bin obj
+
+This removes previously generated build artifacts and intermediate
+files.
+
+It is useful when investigating stale build results or configuration
+changes.
+
+Warning: Only execute this from the intended project directory.
+
+11.2 Restore dependencies
+
+    dotnet restore
+
+This downloads or resolves the NuGet dependencies needed by the Android
+project.
+
+11.3 Publish the Android application
+
+    dotnet publish Android.csproj -c Release -f net9.0-android
+
+Explanation:
+
+    dotnet publish     Produces deployable application output
+    Android.csproj     Specifies the Android project
+    -c Release         Uses Release configuration
+    -f net9.0-android  Targets Android using .NET 9
+
+11.4 Locate the APK
+
+Instead of assuming the generated APK location, search for it:
+
+    find bin/Release -name "*.apk"
+
+The recorded installation workflow used:
+
+    bin/Release/net9.0-android/publish/com.jviscoding.myfirstgame-Signed.apk
+
+The exact output should always be confirmed using find.
+
+12. INSTALLING THE APK THROUGH ADB
+
+The Android device was connected through ADB.
+
+The application package identifier is:
+
+    com.jviscoding.myfirstgame
+
+The recorded installation command was:
+
+    adb install -r bin/Release/net9.0-android/publish/com.jviscoding.myfirstgame-Signed.apk
+
+The -r option allows an existing application to be replaced while
+retaining its application data when Android permits it.
+
+If the APK path differs, replace the path with the actual location
+returned by find.
+
+12.1 Confirm the connected device
+
+    adb devices
+
+The Android device should appear in the list.
+
+12.2 Launch the application
+
+The application can be opened from the Android device’s application
+launcher.
+
+The package identifier can also be used for subsequent debugging
+commands.
+
+13. ANDROID RUNTIME VERIFICATION
+
+The Android application was successfully installed and the generated
+MonoGame template application was tested on the phone.
+
+The application ran at approximately 60 FPS during the initial test.
+
+This was an important milestone because it confirmed that the basic
+Android application lifecycle and MonoGame rendering environment were
+functioning.
+
+However, this initial test was not proof that the copied 3D character
+implementation was already rendering correctly.
+
+The next test must use the actual copied game implementation.
+
+14. LOGCAT DEBUGGING
+
+Android provides Logcat for inspecting application and system logs.
+
+This was used to investigate the application’s runtime behavior.
+
+14.1 Retrieve the application PID
+
+The command used was:
+
+    adb shell pidof com.jviscoding.myfirstgame
+
+This returns the process ID of the running application.
+
+A previous attempt returned an empty value because the application was
+not running at that moment.
+
+This resulted in the following problem:
+
+    logcat: pid '' out of range.
+
+The issue was not necessarily a Logcat configuration problem.
+
+The PID was simply empty.
+
+14.2 Retrieve a single PID
+
+The corrected command was:
+
+    adb shell pidof -s com.jviscoding.myfirstgame
+
+The -s option requests a single process ID.
+
+14.3 Filter Logcat by application PID
+
+The working command was:
+
+    adb logcat --pid=$(adb shell pidof -s com.jviscoding.myfirstgame) -v time
+
+This filters the logs to the application process.
+
+Important: Launch the application before executing this command.
+Otherwise, pidof may return nothing.
+
+14.4 Clear previous logs
+
+Before performing a fresh test:
+
+    adb logcat -c
+
+This clears the existing Logcat buffer.
+
+Then launch the application and start the PID-filtered Logcat command.
+
+This makes it easier to identify logs associated with the latest test.
+
+14.5 Actual logs observed
+
+The application generated logs including:
+
+    Using generational CollectorTypeCMC GC.
+
+Graphics library loading messages included:
+
+    FuncLoader.LoadLibrary libGLESv1_CM.so
+    FuncLoader.LoadLibrary libGLESv2.so
+    FuncLoader.LoadLibrary libGLESv3.so
+    FuncLoader.LoadLibrary libGL.so Not Found!
+
+Other messages included:
+
+-   Missing primary.prof profile file.
+-   Some dl and liblog shared-library P/Invoke warnings.
+-   hwservicemanager unsupported warnings.
+-   Device and vendor-specific warnings.
+-   Touch-related events.
+
+14.6 Interpreting the graphics logs
+
+The GLES library loading messages show that Android’s graphics-related
+libraries were being accessed.
+
+However, the message:
+
+    libGL.so Not Found!
+
+should not automatically be treated as a fatal game error.
+
+Android and desktop Linux use different graphics library arrangements.
+
+The important question is whether the game actually fails to initialize
+or render.
+
+A warning alone does not establish that the application has crashed.
+
+14.7 Current Logcat conclusion
+
+The initial Android application ran and produced graphics-related logs.
+
+No confirmed crash was established from the recorded logs.
+
+More targeted testing is needed with the actual 3D game implementation.
+
+15. ADDING CUSTOM ANDROID LOGS
+
+For future debugging, application-specific messages can be written using
+Android’s logging API.
+
+Example:
+
+    using Android.Util;
+
+Then:
+
+    Log.Info("MyFirstGame", "Game initialization started.");
+
+Another example:
+
+    Log.Error("MyFirstGame", "Failed to load character model.");
+
+To filter only the application’s custom logs:
+
+    adb logcat -s MyFirstGame
+
+This is useful for tracing specific operations such as:
+
+-   Game initialization.
+-   GLB file loading.
+-   Texture loading.
+-   Shader initialization.
+-   Animation selection.
+-   Character rendering.
+-   Runtime exceptions.
+
+16. IMPORTANT CONTENT AND ASSET CONSIDERATIONS
+
+The successful build does not guarantee that the character’s assets are
+included in the Android package.
+
+The desktop project currently has this configuration:
+
+    <ItemGroup>
+      <None Update="Content/Models/**/*.glb"
+            CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+This tells the desktop project to copy GLB files into its output
+directory.
+
+However, the Android project needs to be checked separately.
+
+The current model path used by the game is:
+
+    Content/Models/blocky_01_hero.glb
+
+The runtime code should be able to locate this file in the Android
+application’s deployed output.
+
+16.1 What needs to be verified
+
+1.  Does the Android project contain the GLB file?
+2.  Is the GLB file copied into the published application?
+3.  Does the application use the correct runtime path?
+4.  Can HxGLTF parse the model?
+5.  Can ModelKit upload the model’s graphics resources?
+6.  Can the Android graphics backend render the resulting scene?
+
+16.2 Content pipeline
+
+The Android project has its own:
+
+    Android/Content/Content.mgcb
+
+The project also uses:
+
+    Effects/Skinned
+    Fonts/MyFont
+
+These assets must be available in an Android-compatible content format.
+
+Desktop-built content should not automatically be assumed to work on
+Android.
+
+The custom shader needs particular attention because graphics platforms
+can differ in supported shader formats and behavior.
+
+The SpriteFont must also be included and built correctly.
+
+17. DESKTOP AND ANDROID DIFFERENCES
+
+The two platforms share MonoGame concepts, but some implementation
+details differ.
+
+    Area             Desktop                 Android
+    ------------------------------------------------------------
+    Entry point      Program.cs              Activity1.cs
+    Framework        DesktopGL               Android
+    Game init        Desktop startup         Android activity
+    Display          Desktop window          Android view
+    Input            Mouse and keyboard      Touch input
+    Content          Desktop pipeline        Android pipeline
+    Graphics         DesktopGL               Android implementation
+    Deployment       Desktop executable      APK
+
+17.1 Input differences
+
+The current desktop implementation uses mouse-based character rotation.
+
+This is not an ideal interaction method for a mobile device.
+
+The Android version will eventually need touch-based controls.
+
+However, input adaptation should be performed after confirming that the
+character can load and render correctly.
+
+This avoids introducing multiple unrelated problems simultaneously.
+
+18. DESKTOP PROJECT DEPENDENCIES
+
+The existing desktop project includes several dependencies.
+
+The recorded configuration included:
+
+    <ItemGroup>
+      <PackageReference Include="DotNetEnv" Version="3.2.0" />
+      <PackageReference Include="Gum.MonoGame" Version="2026.12.2.1" />
+      <PackageReference Include="H073.HxGLTF.MonoGame" Version="2.0.0" />
+      <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+      <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
+      <PackageReference Include="Supabase" Version="8.16.0" />
+      <PackageReference Include="System.Net.Http" Version="4.3.4" />
+      <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />
+    </ItemGroup>
+
+The desktop project also references Photon:
+
+    <ItemGroup>
+      <ProjectReference Include="Libraries\photon-dotnet-sdk_v5-1-21\PhotonRealtimeApi\PhotonRealtimeApi.csproj" />
+
+      <Reference Include="PhotonClient">
+        <HintPath>
+          Libraries/photon-dotnet-sdk_v5-1-21/libs/Debug/NetStandard/netstandard2.0/PhotonClient.dll
+        </HintPath>
+        <Private>true</Private>
+      </Reference>
+    </ItemGroup>
+
+These dependencies should not automatically be copied into the Android
+project without checking platform compatibility.
+
+For example:
+
+-   DesktopGL is platform-specific.
+-   Supabase authentication requires appropriate configuration.
+-   Photon networking should be tested independently.
+-   Gum UI may require its own Android compatibility verification.
+-   DotNetEnv does not automatically guarantee that a .env file is
+    included in an APK.
+
+Security note:
+
+Never package a Supabase service-role key or secret key inside the
+Android application.
+
+A distributed APK can be inspected.
+
+If the application uses Supabase directly, use an appropriate
+public/publishable client key with properly configured Row Level
+Security policies.
+
+19. BUILD WARNING: NETSDK1202
+
+During Android compilation, the following warning was observed:
+
+    NETSDK1202: workload 'net9.0-android' is out of support and will not receive security updates in the future.
+
+This is a support-lifecycle warning.
+
+It does not, by itself, indicate that the Android project failed to
+compile.
+
+The current project targets:
+
+    <TargetFramework>net9.0-android</TargetFramework>
+
+A future migration to a supported .NET Android target should be
+considered.
+
+However, the immediate objective was to validate the existing MonoGame
+Android integration, so the warning was not treated as the cause of the
+GLTF compilation errors.
+
+20. CURRENT VERIFIED RESULTS
+
+The following table summarizes the actual progress:
+
+    Task                                      Result
+    ---------------------------------------------------------------
+    Linux development environment             Completed
+    .NET Android workload installation        Completed
+    MonoGame Android template availability    Verified
+    Android project creation                  Completed
+    Android project configuration             Completed
+    Android application ID configuration      Completed
+    Activity1.cs setup                         Completed
+    Game1.cs copied from desktop               Completed
+    Namespace issue resolved                   Completed
+    HxGLTF/ModelKit package investigation      Completed
+    HxGLTF package added to Android project   Completed
+    Android compilation with GLTF dependencies Successful
+    APK publishing workflow                    Established
+    APK installation                           Successfully tested
+    Basic MonoGame Android application launch  Successfully tested
+    Initial Android runtime logs               Observed
+    Actual GLB character rendering              Pending
+    Character texture/material verification   Pending
+    Skeleton animation verification            Pending
+    Custom shader verification                 Pending
+    Touch control implementation               Pending
+
+21. CURRENT ANDROID DEVELOPMENT OBJECTIVE
+
+The next major milestone is to display the actual 3D character on the
+Android device.
+
+The model being tested is:
+
+    Content/Models/blocky_01_hero.glb
+
+The animation being tested is:
+
+    idle
+
+The current implementation already contains the code for loading and
+handling the character through HxGLTF and ModelKit.
+
+The remaining task is to verify that the implementation works at runtime
+under the Android graphics backend.
+
+21.1 Recommended test sequence
+
+Step 1: Publish the current Android implementation.
+
+    cd ~/MyFirstGame/Android
+
+    dotnet publish Android.csproj -c Release -f net9.0-android
+
+Step 2: Locate the generated APK.
+
+    find bin/Release -name "*.apk"
+
+Step 3: Install the APK.
+
+Use the actual APK path returned by the previous command:
+
+    adb install -r PATH_TO_APK
+
+Step 4: Clear previous logs.
+
+    adb logcat -c
+
+Step 5: Launch the application.
+
+Open MyFirstGame on the Android device.
+
+Step 6: Monitor application logs.
+
+    adb logcat --pid=$(adb shell pidof -s com.jviscoding.myfirstgame) -v time
+
+Step 7: Check the character.
+
+Verify:
+
+-   The game initializes.
+-   The GLB model is found.
+-   The model loads without exceptions.
+-   The scene is uploaded successfully.
+-   The renderer creates the necessary graphics resources.
+-   The character appears on the screen.
+-   The idle animation plays.
+
+22. TROUBLESHOOTING REFERENCE
+
+Problem: Game1 cannot be found from Activity1.
+
+Cause: The Android game class uses a different namespace.
+
+Resolution:
+
+    using MyFirstGame.AndroidApp;
+
+Problem: Missing ModelKit and HxGLTF namespaces.
+
+Cause: The Android project did not initially reference the required GLTF
+packages.
+
+Resolution:
+
+    dotnet add Android/Android.csproj package H073.HxGLTF.MonoGame --version 2.0.0
+
+Then:
+
+    dotnet build Android/Android.csproj
+
+Result: Android compilation succeeded.
+
+Problem: Logcat reports an empty PID.
+
+Observed message:
+
+    logcat: pid '' out of range.
+
+Cause: The application was not running when the PID was requested.
+
+Resolution:
+
+Launch the application first:
+
+    adb shell pidof -s com.jviscoding.myfirstgame
+
+Then run:
+
+    adb logcat --pid=$(adb shell pidof -s com.jviscoding.myfirstgame) -v time
+
+Problem: Android reports libGL.so Not Found!
+
+Cause: The log shows that a particular library lookup did not succeed.
+
+Important: This message alone does not prove that the application
+crashed.
+
+Resolution: Inspect the surrounding logs and determine whether graphics
+initialization or rendering actually fails.
+
+Problem: Android build warns that net9.0-android is out of support.
+
+Cause: The selected .NET Android target is outside its support
+lifecycle.
+
+Status: Warning observed; not established as the cause of the
+successful-build experiment.
+
+Future action: Plan a supported framework migration separately.
+
+23. IMPORTANT LESSONS LEARNED
+
+1.  Separate platform projects can reuse game logic.
+
+The desktop and Android projects do not need to be identical.
+
+They can have separate entry points and platform-specific dependencies
+while sharing reusable game systems.
+
+2.  Namespace errors are not necessarily architectural problems.
+
+The Game1 issue was resolved by importing the correct namespace.
+
+There was no need to rewrite the game class just to fix that issue.
+
+3.  Inspect NuGet dependencies before assuming compatibility.
+
+A package having .NET 8 or .NET 10 assemblies does not automatically
+mean it supports every platform.
+
+Its transitive dependencies matter.
+
+4.  Successful compilation is only the first compatibility test.
+
+The Android build succeeding with HxGLTF and ModelKit is encouraging.
+
+Actual runtime testing is still required to establish graphics
+compatibility.
+
+5.  Keep troubleshooting controlled.
+
+Instead of changing multiple systems simultaneously, test one area at a
+time.
+
+For example:
+
+    1. Build the application.
+    2. Launch the application.
+    3. Verify asset loading.
+    4. Verify graphics resource creation.
+    5. Verify character rendering.
+    6. Verify animation.
+
+This makes errors easier to isolate.
+
+6.  Use Logcat rather than guessing.
+
+Runtime failures should be investigated using application logs and
+targeted logging.
+
+A warning is not automatically a crash.
+
+24. FUTURE DEVELOPMENT ROADMAP
+
+The following tasks are not yet confirmed as completed.
+
+PHASE 1: CHARACTER RENDERING
+
+[ ] Publish the latest Android build. [ ] Confirm the GLB asset is
+included. [ ] Confirm the GLB loader works. [ ] Confirm ModelKit scene
+creation. [ ] Confirm GPU resource upload. [ ] Render the character. [ ]
+Verify materials and textures. [ ] Verify the skinned shader.
+
+PHASE 2: CHARACTER ANIMATION
+
+[ ] Load the idle animation. [ ] Verify skeleton data. [ ] Verify bone
+palette updates. [ ] Verify animation timing. [ ] Confirm smooth
+animation on Android.
+
+PHASE 3: MOBILE INPUT
+
+[ ] Replace mouse rotation with touch interaction. [ ] Implement camera
+controls. [ ] Test touch responsiveness. [ ] Check screen orientation
+behavior.
+
+PHASE 4: PLATFORM ARCHITECTURE
+
+[ ] Identify reusable game logic. [ ] Separate platform-specific
+initialization. [ ] Organize shared assets. [ ] Review graphics backend
+dependencies. [ ] Review networking dependencies. [ ] Review Supabase
+integration. [ ] Review Gum UI compatibility.
+
+PHASE 5: ANDROID PERFORMANCE
+
+[ ] Measure actual FPS. [ ] Monitor memory consumption. [ ] Test model
+loading performance. [ ] Investigate texture memory usage. [ ] Optimize
+rendering for mobile hardware.
+
+25. FINAL PROJECT STATUS
+
+The Android integration has reached an important milestone.
+
+The original MonoGame desktop game source was copied into a separate
+Android project. The namespace issue was resolved, and the missing
+HxGLTF and ModelKit dependencies were investigated and added.
+
+Most importantly:
+
+THE ANDROID PROJECT SUCCESSFULLY COMPILES WITH THE EXISTING GLTF-RELATED
+GAME CODE AND DEPENDENCIES.
+
+The basic MonoGame Android application was also successfully installed
+and launched on a physical Android device.
+
+The next objective is not to create another Android project or rewrite
+the entire game.
+
+It is to verify the actual 3D rendering pipeline and display:
+
+    blocky_01_hero.glb
+
+on the Android screen.
+
+Once the character appears and its idle animation works, we will have a
+much stronger foundation for developing the same game across desktop and
+Android.
+
+DOCUMENTATION STATUS
+
+Updated through the successful Android compilation experiment on
+December 12, 2026.
+
+Last confirmed milestone: Android build succeeds with HxGLTF and
+ModelKit dependencies.
+
+Next milestone: Display the actual 3D character on the Android device.

@@ -1,0 +1,20 @@
+
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-android</TargetFramework>
+    <RootNamespace>MyFirstGame.AndroidApp</RootNamespace>
+    <SupportedOSPlatformVersion>21</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.jviscoding.myfirstgame</ApplicationId>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AndroidAsset Include="Content/Models/**/*.glb" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="H073.HxGLTF.MonoGame" Version="2.0.0" />
+    <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
+    <PackageReference Include="MonoGame.Framework.Android" Version="3.8.6.1" />
+  </ItemGroup>
+</Project>

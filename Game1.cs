@@ -87,7 +87,7 @@ public class Game1 : Game {
         _sceneInstance = new SceneInstance(scene);
 
         bool started = _sceneInstance.Play(
-            "idle",
+            "dance",
             true,
             0.2f
         );

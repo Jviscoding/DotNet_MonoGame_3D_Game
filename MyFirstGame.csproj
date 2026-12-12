@@ -5,6 +5,7 @@
     <RollForward>Major</RollForward>
     <PublishReadyToRun>false</PublishReadyToRun>
     <TieredCompilation>false</TieredCompilation>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Android/**</DefaultItemExcludes>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -36,7 +37,10 @@
     <None Update="Content/Models/**/*.glb"
           CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
+    <!-- add to exclude from compilations -->
+  <ItemGroup>
+      <Compile Remove="Android/**/*.cs" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="Libraries\photon-dotnet-sdk_v5-1-21\PhotonRealtimeApi\PhotonRealtimeApi.csproj" />
     <Reference Include="PhotonClient">

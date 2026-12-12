@@ -1,3 +1,10 @@
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/mgcb.tool.restore
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.csproj.AssemblyReference.cache
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.GeneratedMSBuildEditorConfig.editorconfig
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.AssemblyInfoInputs.cache
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.AssemblyInfo.cs
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.csproj.CoreCompileInputs.cache
+/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.sourcelink.json
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Effects/Skinned.xnb
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Fonts/MyFont.xnb
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Models/blocky_01_hero.glb
@@ -71,13 +78,6 @@
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/PhotonRealtime.xml
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/PhotonClient.pdb
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/PhotonClient.xml
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/mgcb.tool.restore
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.csproj.AssemblyReference.cache
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.GeneratedMSBuildEditorConfig.editorconfig
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.AssemblyInfoInputs.cache
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.AssemblyInfo.cs
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.csproj.CoreCompileInputs.cache
-/home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.sourcelink.json
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstG.DFAE29F3.Up2Date
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.dll
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/refint/MyFirstGame.dll

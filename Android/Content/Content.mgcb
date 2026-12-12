@@ -1,0 +1,27 @@
+
+#----------------------------- Global Properties ----------------------------#
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:Android
+/config:
+/profile:Reach
+/compress:False
+
+
+#-------------------------------- References --------------------------------#
+
+
+#---------------------------------- Content ---------------------------------#
+
+#-----------------------------------Font--------------------------------------#
+#begin Fonts/MyFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/MyFont.spritefont
+
+#---------------------------------- Effects ----------------------------------#
+#begin Effects/Skinned.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/Skinned.fx
