@@ -4,14 +4,14 @@
     "/home/jvliguit/MyFirstGame/MyFirstGame.csproj": {}
   },
   "projects": {
-    "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
+    "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
       "version": "5.1.21",
       "restore": {
-        "projectUniqueName": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
+        "projectUniqueName": "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
         "projectName": "PhotonRealtime.Net",
-        "projectPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
+        "projectPath": "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
         "packagesPath": "/home/jvliguit/.nuget/packages/",
-        "outputPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/obj/",
+        "outputPath": "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/obj/",
         "projectStyle": "PackageReference",
         "crossTargeting": true,
         "configFilePaths": [
@@ -92,8 +92,8 @@
             "framework": "net9.0",
             "targetAlias": "net9.0",
             "projectReferences": {
-              "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
-                "projectPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
+              "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
+                "projectPath": "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
               }
             }
           }

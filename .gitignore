@@ -1,1 +1,14 @@
+# Build outputs
+bin/
+obj/
+
+# IDE
+.vs/
+.vscode/
+
+# Environment secrets
 .env
+.env.*
+
+# Logs
+*.log

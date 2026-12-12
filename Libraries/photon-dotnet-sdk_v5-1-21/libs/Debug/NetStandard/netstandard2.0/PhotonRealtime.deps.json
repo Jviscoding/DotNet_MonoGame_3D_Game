@@ -1,0 +1,40 @@
+{
+  "runtimeTarget": {
+    "name": ".NETStandard,Version=v2.0/",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETStandard,Version=v2.0": {},
+    ".NETStandard,Version=v2.0/": {
+      "PhotonRealtime/5.1.21": {
+        "dependencies": {
+          "PhotonClient": "5.1.21.0"
+        },
+        "runtime": {
+          "PhotonRealtime.dll": {}
+        }
+      },
+      "PhotonClient/5.1.21.0": {
+        "runtime": {
+          "PhotonClient.dll": {
+            "assemblyVersion": "5.1.21.0",
+            "fileVersion": "5.1.21.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "PhotonRealtime/5.1.21": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "PhotonClient/5.1.21.0": {
+      "type": "reference",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

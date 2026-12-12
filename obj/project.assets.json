@@ -6532,8 +6532,8 @@
     },
     "PhotonRealtime.Net/5.1.21": {
       "type": "project",
-      "path": "../Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
-      "msbuildProject": "../Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
+      "path": "Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj",
+      "msbuildProject": "Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
     }
   },
   "projectFileDependencyGroups": {
@@ -6575,8 +6575,8 @@
           "framework": "net9.0",
           "targetAlias": "net9.0",
           "projectReferences": {
-            "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
-              "projectPath": "/home/jvliguit/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
+            "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj": {
+              "projectPath": "/home/jvliguit/MyFirstGame/Libraries/photon-dotnet-sdk_v5-1-21/PhotonRealtimeApi/PhotonRealtimeApi.csproj"
             }
           }
         }

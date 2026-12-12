@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "KvaolUWW7Ww=",
+  "dgSpecHash": "foT2KAajMII=",
   "success": true,
   "projectFilePath": "/home/jvliguit/MyFirstGame/MyFirstGame.csproj",
   "expectedPackageFiles": [
@@ -128,9 +128,9 @@
     "/home/jvliguit/.nuget/packages/system.xml.xdocument/4.3.0/system.xml.xdocument.4.3.0.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/textcopy/6.2.1/textcopy.6.2.1.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/websocket.client/5.5.1/websocket.client.5.5.1.nupkg.sha512",
+    "/home/jvliguit/.nuget/packages/microsoft.netcore.app.ref/9.0.23/microsoft.netcore.app.ref.9.0.23.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/microsoft.aspnetcore.app.ref/9.0.23/microsoft.aspnetcore.app.ref.9.0.23.nupkg.sha512",
-    "/home/jvliguit/.nuget/packages/microsoft.netcore.app.host.linux-x64/9.0.23/microsoft.netcore.app.host.linux-x64.9.0.23.nupkg.sha512",
-    "/home/jvliguit/.nuget/packages/microsoft.netcore.app.ref/9.0.23/microsoft.netcore.app.ref.9.0.23.nupkg.sha512"
+    "/home/jvliguit/.nuget/packages/microsoft.netcore.app.host.linux-x64/9.0.23/microsoft.netcore.app.host.linux-x64.9.0.23.nupkg.sha512"
   ],
   "logs": []
 }
