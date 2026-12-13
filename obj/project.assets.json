@@ -18,6 +18,35 @@
           }
         }
       },
+      "BepuPhysics/2.4.0": {
+        "type": "package",
+        "dependencies": {
+          "BepuUtilities": "2.4.0"
+        },
+        "compile": {
+          "lib/net6.0/BepuPhysics.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/BepuPhysics.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "BepuUtilities/2.4.0": {
+        "type": "package",
+        "compile": {
+          "lib/net6.0/BepuUtilities.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net6.0/BepuUtilities.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "BirdMessenger/4.0.0": {
         "type": "package",
         "compile": {
@@ -2121,6 +2150,34 @@
         "bcnencoder.net.nuspec",
         "lib/netstandard2.1/BCnEncoder.dll",
         "lib/netstandard2.1/BCnEncoder.xml"
+      ]
+    },
+    "BepuPhysics/2.4.0": {
+      "sha512": "Ck/BJgSQrBqYrj0T9jGljDdHNILBP5kTPTylc7N/hCzR1XJJc7p6ORzwtjTfjgoYkkdajvLHxEQv6BRC8kaysQ==",
+      "type": "package",
+      "path": "bepuphysics/2.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "bepuphysics.2.4.0.nupkg.sha512",
+        "bepuphysics.nuspec",
+        "bepuphysicslogo256.png",
+        "lib/net6.0/BepuPhysics.dll",
+        "lib/net6.0/BepuPhysics.xml"
+      ]
+    },
+    "BepuUtilities/2.4.0": {
+      "sha512": "KNMxkzKLHAvV7jRtErxs3rPv71fHToqo/WN96HlT6iomWuwL97tohEbt0B1WA8A6sO5t6PP+qF08d4T9A8k2uA==",
+      "type": "package",
+      "path": "bepuutilities/2.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "bepuphysicslogo256.png",
+        "bepuutilities.2.4.0.nupkg.sha512",
+        "bepuutilities.nuspec",
+        "lib/net6.0/BepuUtilities.dll",
+        "lib/net6.0/BepuUtilities.xml"
       ]
     },
     "BirdMessenger/4.0.0": {
@@ -6538,6 +6595,7 @@
   },
   "projectFileDependencyGroups": {
     "net9.0": [
+      "BepuPhysics >= 2.4.0",
       "DotNetEnv >= 3.2.0",
       "Gum.MonoGame >= 2026.12.2.1",
       "H073.HxGLTF.MonoGame >= 2.0.0",
@@ -6598,6 +6656,10 @@
         "framework": "net9.0",
         "targetAlias": "net9.0",
         "dependencies": {
+          "BepuPhysics": {
+            "target": "Package",
+            "version": "[2.4.0, )"
+          },
           "DotNetEnv": {
             "target": "Package",
             "version": "[3.2.0, )"

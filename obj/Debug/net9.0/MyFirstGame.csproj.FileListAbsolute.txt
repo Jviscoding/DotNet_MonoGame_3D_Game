@@ -84,3 +84,5 @@
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.pdb
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/MyFirstGame.genruntimeconfig.cache
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/ref/MyFirstGame.dll
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/BepuPhysics.dll
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/BepuUtilities.dll

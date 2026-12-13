@@ -37,14 +37,34 @@ public class Game1 : Game {
     private int _fpsFrameCount;
     private int _fps;
 
+    private float currentCount = 0;
+
+    private float _posX = 0;
+    private float _posZ = 0;
+
+    private float _posY = 0;
+
     public Game1() {
         _graphics = new GraphicsDeviceManager(this);
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+        TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 144);
+        InactiveSleepTime = TimeSpan.Zero;
+        IsFixedTimeStep = true;
+        // _graphics.IsFullScreen = true;
 
-        IsFixedTimeStep = false;
-        _graphics.SynchronizeWithVerticalRetrace = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 1080;
+
+        var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+
+        _graphics.PreferredBackBufferWidth = display.Width;
+        _graphics.PreferredBackBufferHeight = display.Height;
+
+        // _graphics.IsFullScreen = true;
+        _graphics.ApplyChanges();
+        // _graphics.SynchronizeWithVerticalRetrace = false;
     }
 
     protected override void Initialize() {
@@ -82,6 +102,8 @@ public class Game1 : Game {
             parsed
         );
 
+
+
         Console.WriteLine($"Loaded scene: {scene.GetType().FullName}");
 
         _sceneInstance = new SceneInstance(scene);
@@ -91,6 +113,8 @@ public class Game1 : Game {
             true,
             0.2f
         );
+
+
 
         Console.WriteLine($"Idle animation started: {started}");
     }
@@ -125,8 +149,8 @@ public class Game1 : Game {
             float deltaX = mouse.X - _previousMouseState.X;
             float deltaY = mouse.Y - _previousMouseState.Y;
 
-            _rotationY += deltaX * sensitivity;
-            _rotationX += deltaY * sensitivity;
+            _rotationX += deltaX * sensitivity;
+            _rotationY += deltaY * sensitivity;
         }
 
         _previousMouseState = mouse;
@@ -157,8 +181,8 @@ public class Game1 : Game {
 
     private Matrix CreateCharacterWorldMatrix(Matrix modelWorld) {
         Matrix rotation = Matrix.CreateFromYawPitchRoll(
-            _rotationY,
-            _rotationX,
+            0,
+            0,
             0f
         );
 
@@ -167,7 +191,7 @@ public class Game1 : Game {
 
     private Matrix CreateViewMatrix() {
         return Matrix.CreateLookAt(
-            new Vector3(0, 1, 5),
+            CalculateCameraOffset(_rotationX, _rotationY, 10),
             new Vector3(0, 1, 0),
             Vector3.Up
         );
@@ -190,16 +214,49 @@ public class Game1 : Game {
         GraphicsDevice.RasterizerState = RasterizerState.CullNone;
         GraphicsDevice.BlendState = BlendState.Opaque;
 
+
+        currentCount += 0.1f;
+
+        float yaw = MathHelper.ToRadians(currentCount);
+        float pitch = MathHelper.ToRadians(currentCount);
+
+
+
+
+
+
+
+
+
+
+
+
+
         Matrix view = CreateViewMatrix();
         Matrix projection = CreateProjectionMatrix();
 
         _renderCommands.Clear();
 
+
+
         _sceneInstance.CollectRenderCommands(_renderCommands);
 
         foreach (RenderCommand command in _renderCommands) {
+
+
+
             DrawRenderCommand(command, view, projection);
         }
+    }
+
+    private Vector3 CalculateCameraOffset(float yaw, float pitch, float radius) {
+        float horizontal = radius * (float)Math.Cos(pitch);
+
+        float x = horizontal * (float)Math.Sin(yaw);
+        float y = radius * (float)Math.Sin(pitch);
+        float z = -horizontal * (float)Math.Cos(yaw);
+
+        return new Vector3(x, y, z);
     }
 
     private void DrawRenderCommand(
@@ -224,10 +281,13 @@ public class Game1 : Game {
             );
         }
 
+
+        //  World = Scale * Rotation * Translation
+
         // Character world transformation
         Matrix world = CreateCharacterWorldMatrix(
             command.WorldTransform
-        );
+        ) * Matrix.CreateTranslation(0.0f, 0.0f, 0.0f);
 
         // Shader parameters
         _skinnedEffect.Parameters["World"].SetValue(world);
