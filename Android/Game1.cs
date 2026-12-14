@@ -121,6 +121,20 @@ public class Game1 : Game {
             0.2f
         );
 
+        foreach (var property in scene.GetType().GetProperties()) {
+            Console.WriteLine(
+                $"SCENE PROPERTY: {property.PropertyType.Name} {property.Name}"
+            );
+
+
+        }
+
+        foreach (var pros in _sceneInstance.GetType().GetProperties()) {
+            Console.WriteLine(
+                $"INSTANCE PROPERTY: {pros.PropertyType.Name} {pros.Name}"
+            );
+        }
+
         Console.WriteLine($"Idle animation started: {started}");
     }
 

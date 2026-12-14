@@ -1,3 +1,3 @@
 Source File,Dest File,Processor Type,Content Type,Source File Size,Dest File Size,Build Seconds
-"/home/jvliguit/MyFirstGame/Content/Effects/Skinned.fx","/home/jvliguit/MyFirstGame/Content/bin/DesktopGL/Content/Effects/Skinned.xnb","EffectProcessor","CompiledEffectContent",1336,18717,2.2053113
+"/home/jvliguit/MyFirstGame/Content/Effects/Skinned.fx","/home/jvliguit/MyFirstGame/Content/bin/DesktopGL/Content/Effects/Skinned.xnb","EffectProcessor","CompiledEffectContent",3199,23897,2.8239577
 "/home/jvliguit/MyFirstGame/Content/Fonts/MyFont.spritefont","/home/jvliguit/MyFirstGame/Content/bin/DesktopGL/Content/Fonts/MyFont.xnb","FontDescriptionProcessor","SpriteFontContent",530,70681,0.4959768

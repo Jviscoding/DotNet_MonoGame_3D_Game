@@ -42,16 +42,24 @@ public class Game1 : Game {
     private float _posX = 0;
     private float _posZ = 0;
 
+
+
     private float _posY = 0;
+
+    private Vector3 _lightDirection = new Vector3(-1f, -1f, -1f);
+    private Vector3 _lightColor = Vector3.One;
+    private Vector3 _ambientColor = new Vector3(0.2f, 0.2f, 0.2f);
+
+    Matrix world = Matrix.Identity;
 
     public Game1() {
         _graphics = new GraphicsDeviceManager(this);
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
-        TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 144);
+        // TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 144);
         InactiveSleepTime = TimeSpan.Zero;
-        IsFixedTimeStep = true;
+        // IsFixedTimeStep = true;
         // _graphics.IsFullScreen = true;
 
         _graphics.PreferredBackBufferWidth = 1920;
@@ -103,13 +111,57 @@ public class Game1 : Game {
         );
 
 
+        Console.WriteLine(
+    $"Material collection type: {scene.Materials.GetType().FullName}"
+);
+
+
+        foreach (var material in scene.Materials) {
+            Console.WriteLine("\n========== MATERIAL ==========");
+
+            Console.WriteLine($"Name: {material.Name}");
+            Console.WriteLine($"Type: {material.Type}");
+
+            Console.WriteLine($"Base Color: {material.Color}");
+            Console.WriteLine($"Metallic Factor: {material.MetallicFactor}");
+            Console.WriteLine($"Roughness Factor: {material.RoughnessFactor}");
+
+            Console.WriteLine($"Normal Scale: {material.NormalScale}");
+            Console.WriteLine($"Occlusion Strength: {material.OcclusionStrength}");
+
+            Console.WriteLine($"Emissive Factor: {material.EmissiveFactor}");
+
+            Console.WriteLine($"Has Base Color Texture: {material.Texture?.Texture != null}");
+            Console.WriteLine($"Has Normal Map: {material.NormalMap?.Texture != null}");
+            Console.WriteLine($"Has Metallic-Roughness Map: {material.MetallicRoughnessMap?.Texture != null}");
+            Console.WriteLine($"Has Emissive Map: {material.EmissiveMap?.Texture != null}");
+            Console.WriteLine($"Has Occlusion Map: {material.OcclusionMap?.Texture != null}");
+
+            Console.WriteLine($"Alpha Mode: {material.AlphaMode}");
+            Console.WriteLine($"Alpha Cutoff: {material.AlphaCutoff}");
+            Console.WriteLine($"Is Opaque: {material.IsOpaque}");
+            Console.WriteLine($"Is Transparent: {material.IsTransparent}");
+
+            if (material.EmissiveMap?.Texture != null) {
+                Console.WriteLine(
+                    $"Emissive Texture: " +
+                    $"{material.EmissiveMap.Texture.Width} x " +
+                    $"{material.EmissiveMap.Texture.Height}"
+                );
+            }
+        }
+
+
+
+
+
 
         Console.WriteLine($"Loaded scene: {scene.GetType().FullName}");
 
         _sceneInstance = new SceneInstance(scene);
 
         bool started = _sceneInstance.Play(
-            "dance",
+            "run",
             true,
             0.2f
         );
@@ -191,8 +243,8 @@ public class Game1 : Game {
 
     private Matrix CreateViewMatrix() {
         return Matrix.CreateLookAt(
-            CalculateCameraOffset(_rotationX, _rotationY, 10),
-            new Vector3(0, 1, 0),
+            world.Translation + CalculateCameraOffset(_rotationX, _rotationY, 10),
+            world.Translation,
             Vector3.Up
         );
     }
@@ -215,31 +267,28 @@ public class Game1 : Game {
         GraphicsDevice.BlendState = BlendState.Opaque;
 
 
-        currentCount += 0.1f;
-
-        float yaw = MathHelper.ToRadians(currentCount);
-        float pitch = MathHelper.ToRadians(currentCount);
+        _renderCommands.Clear();
+        _sceneInstance.CollectRenderCommands(_renderCommands);
 
 
+        if (_renderCommands.Count == 0)
+            return;
 
 
+        // Character world transformation
+        // the current transformation of object| posiotion, rotations, scale
+        world = CreateCharacterWorldMatrix(
+            _renderCommands[0].WorldTransform
+        );
 
-
-
-
-
-
-
-
-
+        // Camera position and target view
         Matrix view = CreateViewMatrix();
+
+        // How object are rendered on screen
         Matrix projection = CreateProjectionMatrix();
 
-        _renderCommands.Clear();
 
 
-
-        _sceneInstance.CollectRenderCommands(_renderCommands);
 
         foreach (RenderCommand command in _renderCommands) {
 
@@ -284,10 +333,6 @@ public class Game1 : Game {
 
         //  World = Scale * Rotation * Translation
 
-        // Character world transformation
-        Matrix world = CreateCharacterWorldMatrix(
-            command.WorldTransform
-        ) * Matrix.CreateTranslation(0.0f, 0.0f, 0.0f);
 
         // Shader parameters
         _skinnedEffect.Parameters["World"].SetValue(world);
@@ -295,8 +340,49 @@ public class Game1 : Game {
         _skinnedEffect.Parameters["Projection"].SetValue(projection);
         _skinnedEffect.Parameters["Bones"].SetValue(_bonePalette);
 
+
+        // FUNCTION FOR SETTING TEXTURES AND MATERIALS
+
         _skinnedEffect.Parameters["MaterialColor"].SetValue(
             command.Material.Color.ToVector4()
+        );
+
+        if (command.Material.Texture?.Texture != null) {
+            _skinnedEffect.Parameters["BaseColorTexture"].SetValue(
+                command.Material.Texture.Texture
+            );
+        }
+
+
+
+        // _skinnedEffect.Parameters["MetallicFactor"].SetValue(
+        //     command.Material.MetallicFactor
+        //     );
+
+        // _skinnedEffect.Parameters["RoughnessFactor"].SetValue(
+        //     command.Material.RoughnessFactor
+        // );
+
+        _skinnedEffect.Parameters["EmissiveFactor"].SetValue(
+            command.Material.EmissiveFactor.ToVector3()
+        );
+
+        if (command.Material.EmissiveMap?.Texture != null) {
+            _skinnedEffect.Parameters["EmissiveTexture"].SetValue(
+                command.Material.EmissiveMap.Texture
+            );
+        }
+
+        _skinnedEffect.Parameters["LightDirection"].SetValue(
+            Vector3.Normalize(_lightDirection)
+        );
+
+        _skinnedEffect.Parameters["LightColor"].SetValue(
+            _lightColor
+        );
+
+        _skinnedEffect.Parameters["AmbientColor"].SetValue(
+            _ambientColor
         );
 
         // Bind buffers
