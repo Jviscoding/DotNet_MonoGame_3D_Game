@@ -12,7 +12,6 @@ using HxGLTF.Monogame;
 
 namespace MyFirstGame.AndroidApp;
 
-
 public class Game1 : Game {
     private readonly GraphicsDeviceManager _graphics;
 
@@ -38,14 +37,42 @@ public class Game1 : Game {
     private int _fpsFrameCount;
     private int _fps;
 
+    private float currentCount = 0;
+
+    private float _posX = 0;
+    private float _posZ = 0;
+
+
+
+    private float _posY = 0;
+
+    private Vector3 _lightDirection = new Vector3(-1f, -1f, -1f);
+    private Vector3 _lightColor = Vector3.One;
+    private Vector3 _ambientColor = new Vector3(0.2f, 0.2f, 0.2f);
+
+    Matrix world = Matrix.Identity;
+
     public Game1() {
         _graphics = new GraphicsDeviceManager(this);
 
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+        // TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 144);
+        InactiveSleepTime = TimeSpan.Zero;
+        // IsFixedTimeStep = true;
+        // _graphics.IsFullScreen = true;
 
-        IsFixedTimeStep = false;
-        _graphics.SynchronizeWithVerticalRetrace = false;
+        _graphics.PreferredBackBufferWidth = 1920;
+        _graphics.PreferredBackBufferHeight = 1080;
+
+        var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+
+        _graphics.PreferredBackBufferWidth = display.Width;
+        _graphics.PreferredBackBufferHeight = display.Height;
+
+        // _graphics.IsFullScreen = true;
+        _graphics.ApplyChanges();
+        // _graphics.SynchronizeWithVerticalRetrace = false;
     }
 
     protected override void Initialize() {
@@ -61,40 +88,12 @@ public class Game1 : Game {
         LoadCharacter();
     }
 
-    private string GetModelPath(string assetPath) {
-#if ANDROID
-        var context = global::Android.App.Application.Context;
-
-        string modelPath = Path.Combine(
-            context.FilesDir!.AbsolutePath,
-            assetPath
-        );
-
-        string? directory = Path.GetDirectoryName(modelPath);
-
-        if (!string.IsNullOrEmpty(directory)) {
-            Directory.CreateDirectory(directory);
-        }
-
-        if (!File.Exists(modelPath)) {
-            using Stream assetStream = context.Assets.Open(assetPath);
-            using FileStream outputStream = File.Create(modelPath);
-
-            assetStream.CopyTo(outputStream);
-        }
-
-        return modelPath;
-#else
-        return Path.Combine(
-            AppContext.BaseDirectory,
-            assetPath
-        );
-#endif
-    }
-
     private void LoadCharacter() {
-        string modelPath = GetModelPath(
-            "Content/Models/blocky_01_hero.glb"
+        string modelPath = Path.Combine(
+            AppContext.BaseDirectory,
+            "Content",
+            "Models",
+            "blocky_01_hero.glb"
         );
 
         if (!File.Exists(modelPath)) {
@@ -111,31 +110,86 @@ public class Game1 : Game {
             parsed
         );
 
+
+        Console.WriteLine(
+    $"Material collection type: {scene.Materials.GetType().FullName}"
+);
+
+
+        foreach (var material in scene.Materials) {
+            Console.WriteLine("\n========== MATERIAL ==========");
+
+            Console.WriteLine($"Name: {material.Name}");
+            Console.WriteLine($"Type: {material.Type}");
+
+            Console.WriteLine($"Base Color: {material.Color}");
+            Console.WriteLine($"Metallic Factor: {material.MetallicFactor}");
+            Console.WriteLine($"Roughness Factor: {material.RoughnessFactor}");
+
+            Console.WriteLine($"Normal Scale: {material.NormalScale}");
+            Console.WriteLine($"Occlusion Strength: {material.OcclusionStrength}");
+
+            Console.WriteLine($"Emissive Factor: {material.EmissiveFactor}");
+
+            Console.WriteLine($"Has Base Color Texture: {material.Texture?.Texture != null}");
+            Console.WriteLine($"Has Normal Map: {material.NormalMap?.Texture != null}");
+            Console.WriteLine($"Has Metallic-Roughness Map: {material.MetallicRoughnessMap?.Texture != null}");
+            Console.WriteLine($"Has Emissive Map: {material.EmissiveMap?.Texture != null}");
+            Console.WriteLine($"Has Occlusion Map: {material.OcclusionMap?.Texture != null}");
+
+            Console.WriteLine($"Alpha Mode: {material.AlphaMode}");
+            Console.WriteLine($"Alpha Cutoff: {material.AlphaCutoff}");
+            Console.WriteLine($"Is Opaque: {material.IsOpaque}");
+            Console.WriteLine($"Is Transparent: {material.IsTransparent}");
+
+            if (material.EmissiveMap?.Texture != null) {
+                Console.WriteLine(
+                    $"Emissive Texture: " +
+                    $"{material.EmissiveMap.Texture.Width} x " +
+                    $"{material.EmissiveMap.Texture.Height}"
+                );
+            }
+        }
+
+
+
+
+
+
         Console.WriteLine($"Loaded scene: {scene.GetType().FullName}");
 
         _sceneInstance = new SceneInstance(scene);
 
         bool started = _sceneInstance.Play(
-            "dance",
+            "run",
             true,
             0.2f
         );
 
-        foreach (var property in scene.GetType().GetProperties()) {
-            Console.WriteLine(
-                $"SCENE PROPERTY: {property.PropertyType.Name} {property.Name}"
-            );
 
-
-        }
-
-        foreach (var pros in _sceneInstance.GetType().GetProperties()) {
-            Console.WriteLine(
-                $"INSTANCE PROPERTY: {pros.PropertyType.Name} {pros.Name}"
-            );
-        }
 
         Console.WriteLine($"Idle animation started: {started}");
+    }
+
+    protected override void Update(GameTime gameTime) {
+        if (
+            GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
+            Keyboard.GetState().IsKeyDown(Keys.Escape)
+        ) {
+            Exit();
+        }
+
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+
+        UpdateAnimation(deltaTime);
+        UpdateMouseRotation();
+        UpdateFPS(deltaTime);
+
+        base.Update(gameTime);
+    }
+
+    private void UpdateAnimation(float deltaTime) {
+        _sceneInstance?.Update(deltaTime);
     }
 
     private void UpdateMouseRotation() {
@@ -147,25 +201,11 @@ public class Game1 : Game {
             float deltaX = mouse.X - _previousMouseState.X;
             float deltaY = mouse.Y - _previousMouseState.Y;
 
-            _rotationY += deltaX * sensitivity;
-            _rotationX += deltaY * sensitivity;
+            _rotationX += deltaX * sensitivity;
+            _rotationY += deltaY * sensitivity;
         }
 
         _previousMouseState = mouse;
-    }
-    protected override void Update(GameTime gameTime) {
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-        // Update character animation
-        _sceneInstance?.Update(deltaTime);
-
-        // Update mouse rotation
-        UpdateMouseRotation();
-
-        // Update FPS counter
-        UpdateFPS(deltaTime);
-
-        base.Update(gameTime);
     }
 
     private void UpdateFPS(float deltaTime) {
@@ -193,8 +233,8 @@ public class Game1 : Game {
 
     private Matrix CreateCharacterWorldMatrix(Matrix modelWorld) {
         Matrix rotation = Matrix.CreateFromYawPitchRoll(
-            _rotationY,
-            _rotationX,
+            0,
+            0,
             0f
         );
 
@@ -203,8 +243,8 @@ public class Game1 : Game {
 
     private Matrix CreateViewMatrix() {
         return Matrix.CreateLookAt(
-            new Vector3(0, 1, 5),
-            new Vector3(0, 1, 0),
+            world.Translation + CalculateCameraOffset(_rotationX, _rotationY, 10),
+            world.Translation,
             Vector3.Up
         );
     }
@@ -226,16 +266,46 @@ public class Game1 : Game {
         GraphicsDevice.RasterizerState = RasterizerState.CullNone;
         GraphicsDevice.BlendState = BlendState.Opaque;
 
-        Matrix view = CreateViewMatrix();
-        Matrix projection = CreateProjectionMatrix();
 
         _renderCommands.Clear();
-
         _sceneInstance.CollectRenderCommands(_renderCommands);
 
+
+        if (_renderCommands.Count == 0)
+            return;
+
+
+        // Character world transformation
+        // the current transformation of object| posiotion, rotations, scale
+        world = CreateCharacterWorldMatrix(
+            _renderCommands[0].WorldTransform
+        );
+
+        // Camera position and target view
+        Matrix view = CreateViewMatrix();
+
+        // How object are rendered on screen
+        Matrix projection = CreateProjectionMatrix();
+
+
+
+
         foreach (RenderCommand command in _renderCommands) {
+
+
+
             DrawRenderCommand(command, view, projection);
         }
+    }
+
+    private Vector3 CalculateCameraOffset(float yaw, float pitch, float radius) {
+        float horizontal = radius * (float)Math.Cos(pitch);
+
+        float x = horizontal * (float)Math.Sin(yaw);
+        float y = radius * (float)Math.Sin(pitch);
+        float z = -horizontal * (float)Math.Cos(yaw);
+
+        return new Vector3(x, y, z);
     }
 
     private void DrawRenderCommand(
@@ -260,10 +330,9 @@ public class Game1 : Game {
             );
         }
 
-        // Character world transformation
-        Matrix world = CreateCharacterWorldMatrix(
-            command.WorldTransform
-        );
+
+        //  World = Scale * Rotation * Translation
+
 
         // Shader parameters
         _skinnedEffect.Parameters["World"].SetValue(world);
@@ -271,8 +340,49 @@ public class Game1 : Game {
         _skinnedEffect.Parameters["Projection"].SetValue(projection);
         _skinnedEffect.Parameters["Bones"].SetValue(_bonePalette);
 
+
+        // FUNCTION FOR SETTING TEXTURES AND MATERIALS
+
         _skinnedEffect.Parameters["MaterialColor"].SetValue(
             command.Material.Color.ToVector4()
+        );
+
+        if (command.Material.Texture?.Texture != null) {
+            _skinnedEffect.Parameters["BaseColorTexture"].SetValue(
+                command.Material.Texture.Texture
+            );
+        }
+
+
+
+        // _skinnedEffect.Parameters["MetallicFactor"].SetValue(
+        //     command.Material.MetallicFactor
+        //     );
+
+        // _skinnedEffect.Parameters["RoughnessFactor"].SetValue(
+        //     command.Material.RoughnessFactor
+        // );
+
+        _skinnedEffect.Parameters["EmissiveFactor"].SetValue(
+            command.Material.EmissiveFactor.ToVector3()
+        );
+
+        if (command.Material.EmissiveMap?.Texture != null) {
+            _skinnedEffect.Parameters["EmissiveTexture"].SetValue(
+                command.Material.EmissiveMap.Texture
+            );
+        }
+
+        _skinnedEffect.Parameters["LightDirection"].SetValue(
+            Vector3.Normalize(_lightDirection)
+        );
+
+        _skinnedEffect.Parameters["LightColor"].SetValue(
+            _lightColor
+        );
+
+        _skinnedEffect.Parameters["AmbientColor"].SetValue(
+            _ambientColor
         );
 
         // Bind buffers
@@ -297,9 +407,9 @@ public class Game1 : Game {
 
         _spriteBatch.DrawString(
             _font,
-            $"FPSSTTTTawdaAAAAAAAAAAAAawdwa: {_fps}",
-             new Vector2(50, 50),
-            Color.Yellow,
+            $"FPS: {_fps}",
+            new Vector2(100, 100),
+            Color.White,
             0f,
             Vector2.Zero,
             2,
