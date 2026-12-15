@@ -25,3 +25,4 @@
 /importer:EffectImporter
 /processor:EffectProcessor
 /build:Effects/Skinned.fx
+

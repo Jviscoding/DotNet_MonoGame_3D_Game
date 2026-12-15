@@ -813,6 +813,19 @@
           "lib/net9.0/SharpCompress.dll": {}
         }
       },
+      "SharpGLTF.Core/1.0.7": {
+        "type": "package",
+        "compile": {
+          "lib/net8.0/SharpGLTF.Core.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/SharpGLTF.Core.dll": {
+            "related": ".xml"
+          }
+        }
+      },
       "StbImageSharp/2.30.15": {
         "type": "package",
         "compile": {
@@ -3189,6 +3202,28 @@
         "lib/netstandard2.1/SharpCompress.dll",
         "sharpcompress.0.48.0.nupkg.sha512",
         "sharpcompress.nuspec"
+      ]
+    },
+    "SharpGLTF.Core/1.0.7": {
+      "sha512": "dZHCUl2jH1ViiLbAwyYbVfZnFqsF1e/9OhZAfLBoggOpqnsbgKQghldK3LnobmtNRp6GNZMyaNkPceqERkqmsQ==",
+      "type": "package",
+      "path": "sharpgltf.core/1.0.7",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "glTF2Sharp.png",
+        "lib/net10.0/SharpGLTF.Core.dll",
+        "lib/net10.0/SharpGLTF.Core.xml",
+        "lib/net6.0/SharpGLTF.Core.dll",
+        "lib/net6.0/SharpGLTF.Core.xml",
+        "lib/net8.0/SharpGLTF.Core.dll",
+        "lib/net8.0/SharpGLTF.Core.xml",
+        "lib/netstandard2.0/SharpGLTF.Core.dll",
+        "lib/netstandard2.0/SharpGLTF.Core.xml",
+        "lib/netstandard2.1/SharpGLTF.Core.dll",
+        "lib/netstandard2.1/SharpGLTF.Core.xml",
+        "sharpgltf.core.1.0.7.nupkg.sha512",
+        "sharpgltf.core.nuspec"
       ]
     },
     "StbImageSharp/2.30.15": {
@@ -6602,6 +6637,7 @@
       "MonoGame.Content.Builder.Task >= 3.8.6.1",
       "MonoGame.Framework.DesktopGL >= 3.8.6.1",
       "PhotonRealtime.Net >= 5.1.21",
+      "SharpGLTF.Core >= 1.0.7",
       "Supabase >= 8.16.0",
       "System.Net.Http >= 4.3.4",
       "System.Text.RegularExpressions >= 4.3.1"
@@ -6679,6 +6715,10 @@
           "MonoGame.Framework.DesktopGL": {
             "target": "Package",
             "version": "[3.8.6.1, )"
+          },
+          "SharpGLTF.Core": {
+            "target": "Package",
+            "version": "[1.0.7, )"
           },
           "Supabase": {
             "target": "Package",

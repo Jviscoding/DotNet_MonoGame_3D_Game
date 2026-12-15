@@ -14,6 +14,7 @@
           "H073.HxGLTF.MonoGame": "2.0.0",
           "MonoGame.Framework.DesktopGL": "3.8.6.1",
           "PhotonRealtime.Net": "5.1.21",
+          "SharpGLTF.Core": "1.0.7",
           "Supabase": "8.16.0",
           "PhotonClient": "5.1.21.0",
           "PhotonRealtime": "5.1.21.0"
@@ -409,6 +410,14 @@
           "lib/net9.0/SharpCompress.dll": {
             "assemblyVersion": "0.48.0.0",
             "fileVersion": "0.48.0.0"
+          }
+        }
+      },
+      "SharpGLTF.Core/1.0.7": {
+        "runtime": {
+          "lib/net8.0/SharpGLTF.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
           }
         }
       },
@@ -827,6 +836,13 @@
       "sha512": "sha512-6k0Sa9gf85Sz9Npy7jnn5UPerejrAa3FxU9Gq5T6PwFWHUhUIdF903TjPiJtrYjXFJsXbnccaWSNMHzEg27DwQ==",
       "path": "sharpcompress/0.48.0",
       "hashPath": "sharpcompress.0.48.0.nupkg.sha512"
+    },
+    "SharpGLTF.Core/1.0.7": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-dZHCUl2jH1ViiLbAwyYbVfZnFqsF1e/9OhZAfLBoggOpqnsbgKQghldK3LnobmtNRp6GNZMyaNkPceqERkqmsQ==",
+      "path": "sharpgltf.core/1.0.7",
+      "hashPath": "sharpgltf.core.1.0.7.nupkg.sha512"
     },
     "StbImageSharp/2.30.15": {
       "type": "package",

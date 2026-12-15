@@ -86,3 +86,7 @@
 /home/jvliguit/MyFirstGame/obj/Debug/net9.0/ref/MyFirstGame.dll
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/BepuPhysics.dll
 /home/jvliguit/MyFirstGame/bin/Debug/net9.0/BepuUtilities.dll
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Models/SAMPLE_MAP_GAME.glb
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Models/SAMPLE_MAP_SAMPLE.glb
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/SharpGLTF.Core.dll
+/home/jvliguit/MyFirstGame/bin/Debug/net9.0/Content/Effects/ShadowDepth.xnb

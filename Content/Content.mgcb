@@ -26,3 +26,8 @@
 /importer:EffectImporter
 /processor:EffectProcessor
 /build:Effects/Skinned.fx
+
+#begin Effects/ShadowDepth.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Effects/ShadowDepth.fx

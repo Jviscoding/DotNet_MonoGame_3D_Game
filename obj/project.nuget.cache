@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "gATwKNAmTek=",
+  "dgSpecHash": "m0LFz8lgCl0=",
   "success": true,
   "projectFilePath": "/home/jvliguit/MyFirstGame/MyFirstGame.csproj",
   "expectedPackageFiles": [
@@ -58,6 +58,7 @@
     "/home/jvliguit/.nuget/packages/runtime.ubuntu.16.04-x64.runtime.native.system.security.cryptography.openssl/4.3.2/runtime.ubuntu.16.04-x64.runtime.native.system.security.cryptography.openssl.4.3.2.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/runtime.ubuntu.16.10-x64.runtime.native.system.security.cryptography.openssl/4.3.2/runtime.ubuntu.16.10-x64.runtime.native.system.security.cryptography.openssl.4.3.2.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/sharpcompress/0.48.0/sharpcompress.0.48.0.nupkg.sha512",
+    "/home/jvliguit/.nuget/packages/sharpgltf.core/1.0.7/sharpgltf.core.1.0.7.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/stbimagesharp/2.30.15/stbimagesharp.2.30.15.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/supabase/8.16.0/supabase.8.16.0.nupkg.sha512",
     "/home/jvliguit/.nuget/packages/supabase.core/8.16.0/supabase.core.8.16.0.nupkg.sha512",

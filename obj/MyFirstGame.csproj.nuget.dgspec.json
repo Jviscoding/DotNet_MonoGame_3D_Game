@@ -139,6 +139,10 @@
               "target": "Package",
               "version": "[3.8.6.1, )"
             },
+            "SharpGLTF.Core": {
+              "target": "Package",
+              "version": "[1.0.7, )"
+            },
             "Supabase": {
               "target": "Package",
               "version": "[8.16.0, )"

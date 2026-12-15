@@ -6,8 +6,10 @@
   <SourceFiles>
     <File>/home/jvliguit/MyFirstGame/Content/Fonts/MyFont.spritefont</File>
     <File>/home/jvliguit/MyFirstGame/Content/Effects/Skinned.fx</File>
+    <File>/home/jvliguit/MyFirstGame/Content/Effects/ShadowDepth.fx</File>
   </SourceFiles>
   <DestFiles>
+    <File xsi:nil="true" />
     <File xsi:nil="true" />
     <File xsi:nil="true" />
   </DestFiles>

@@ -111,6 +111,7 @@ public class Game1 : Game {
         );
 
 
+
         Console.WriteLine(
     $"Material collection type: {scene.Materials.GetType().FullName}"
 );

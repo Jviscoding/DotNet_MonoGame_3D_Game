@@ -95,40 +95,23 @@ VertexOutput VSMain(VertexInput input)
 
     return output;
 }
-
 float4 PSMain(VertexOutput input) : COLOR0
 {
-    float4 textureColor = tex2D(
-        BaseColorSampler,
-        input.TexCoord
-    );
-
-    float3 emissiveColor = tex2D(
-    EmissiveSampler,
-    input.TexCoord
-    ).rgb * EmissiveFactor;
+    float4 baseColor = tex2D(BaseColorSampler, input.TexCoord);
 
     float3 normal = normalize(input.Normal);
-    float3 lightDirection = normalize(LightDirection);
+    float3 lightDir = normalize(-LightDirection);
 
-    float diffuseStrength = max(
-        dot(normal, lightDirection),
-        0.0
-    );
+    float diffuse = max(dot(normal, lightDir), 0.0);
 
-    float3 diffuse = LightColor * diffuseStrength;
+    float3 lighting =
+        AmbientColor +
+        (LightColor * diffuse);
 
-    float3 ambient = AmbientColor;
+    float3 finalColor = baseColor.rgb * lighting;
 
-    float3 baseColor = textureColor.rgb * input.Color.rgb;
-
-    float3 finalColor = baseColor * (ambient + diffuse) + emissiveColor;    return float4(
-        finalColor,
-        textureColor.a * input.Color.a
-    );
-
+    return float4(finalColor, baseColor.a);
 }
-
 technique SkinnedModel
 {
     pass P0
